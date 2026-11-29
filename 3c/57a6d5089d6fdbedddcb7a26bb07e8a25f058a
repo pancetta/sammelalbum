@@ -1,0 +1,33 @@
+.github/workflows/pages.yml
+  s_deb1a0a8eaa276::t_c2a9cf6eecf3f3 1-29
+.gitignore
+  s_deb1a0a8eaa276::t_e22b3702bd4c53 1-6
+HANDOFF.md
+  s_deb1a0a8eaa276::t_1872b5485163c8 1-84
+LICENSE
+  s_deb1a0a8eaa276::t_9ac860ace96681 1-675
+app/index.html
+  s_deb1a0a8eaa276::t_230dfe14273bad 1-537
+tools/build_data.py
+  s_deb1a0a8eaa276::t_78d60b03cd40a8 1-56
+README.md
+  s_deb1a0a8eaa276::t_e72e7251f1c93e 1-42
+tools/test_app.py
+  s_deb1a0a8eaa276::t_46f58fe5b155bb 1-124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3c57a6d5089d6fdbedddcb7a26bb07e8a25f058a",
+  "prompts": {},
+  "sessions": {
+    "s_deb1a0a8eaa276": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a1b68d3c-5051-4f00-9abb-f72ad2460169",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Robert Speck <pancetta@users.noreply.github.com>"
+    }
+  }
+}
