@@ -121,7 +121,53 @@ button{cursor:pointer;border:0;background:none}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
 .confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:fall 1.9s ease-in forwards}
 @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r))}}
-@media (prefers-reduced-motion:reduce){.t.flash,.t.flash.new,.t.r3.h::after{animation:none}.bar i{transition:none}}
+.tabs .gear{flex:0 0 52px;font-size:20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* pack opening: card back flips to the front */
+.pcard{display:block;position:relative;width:min(240px,66vw);aspect-ratio:5/7;margin:4px auto 0;perspective:900px;border-radius:16px;padding:0;background:none}
+.pcard .pback,.pcard .pfront{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.pcard .pback{background:repeating-linear-gradient(45deg,rgba(0,0,0,.18) 0 12px,transparent 12px 24px),var(--acc);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.pcard .pfront{transform:rotateY(180deg);background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 12px;box-shadow:0 8px 24px rgba(0,0,0,.25);overflow:hidden}
+.pcard.flip .pback{transform:rotateY(-180deg)}.pcard.flip .pfront{transform:rotateY(0)}
+.pcard .pband{position:absolute;left:12px;right:12px;top:12px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--t1,transparent) 50%,var(--t2,transparent) 50%)}
+.pcard .pnum{font:800 64px/1 'Barlow Condensed',sans-serif}
+.pcard .pname{font-size:20px;font-weight:700;text-align:center;line-height:1.15}
+.pcard .pteam{font-size:14px;opacity:.9;text-align:center}
+.pcard .prar{font-size:12px;font-weight:700;background:rgba(255,255,255,.25);border-radius:99px;padding:2px 10px}
+.stamp{position:absolute;right:10px;bottom:18px;transform:rotate(-12deg);font:800 22px/1 'Barlow Condensed',sans-serif;padding:6px 10px;border-radius:8px;border:3px solid #fff;letter-spacing:.04em}
+.stamp.new{background:#16a34a}.stamp.dup{background:#ea7a12}
+.pcard.r2 .pfront{box-shadow:inset 0 0 0 4px #f0c64a,0 8px 24px rgba(0,0,0,.25)}
+.pcard.r3 .pfront{box-shadow:inset 0 0 0 4px #ffd54a,0 0 26px rgba(224,91,208,.6)}
+.pcard.r3 .pfront::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.45) 40%,rgba(255,140,230,.35) 48%,rgba(120,220,255,.35) 56%,transparent 72%);background-size:260% 100%;animation:holo 3.2s linear infinite;pointer-events:none}
+.plist{list-style:none;padding:0;margin:8px 0;max-height:40vh;overflow:auto}.plist li{padding:6px 0;border-bottom:1px solid var(--line)}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;color:#fff}.tag.new{background:#16a34a}.tag.dup{background:#ea7a12}
+/* album: binder pages with 9 pockets, swipe to turn */
+.album{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.album::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;padding:0 2px}
+.ptitle{font-weight:700;font-size:18px;margin:2px 0 8px;text-align:center}.ptitle small{color:var(--mut);font-weight:600}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:var(--page);border:1px solid var(--line);border-radius:18px;padding:12px;max-width:480px;margin:0 auto}
+.pgrid .t .num{font-size:28px}.pgrid .t .nm{font-size:13px;max-height:3.6em}
+.albnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;font-weight:600;color:var(--mut)}
+.albnav .btn{min-height:44px;width:56px;padding:0;font-size:26px}
+/* goals */
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.ach{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--soft);color:var(--mut);font-size:14px;line-height:1.2}
+.ach .ai{font-size:24px}.ach.on{background:var(--acc2);color:var(--ink)}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tp{display:grid;grid-template-columns:46px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:8px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.tp .ring{grid-row:span 2;width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--tc) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.tp .ring i{width:34px;height:34px;border-radius:50%;background:var(--page);display:grid;place-items:center;font:700 11px/1 Barlow,sans-serif}
+.tp .tn{font-weight:600;font-size:14px;line-height:1.15}.tp small{color:var(--mut)}.tp.done{border-color:var(--ok)}
+/* swap with friends */
+.qrbox svg{display:block;width:100%;max-width:300px;height:auto;margin:6px auto;background:#fff;border-radius:12px}
+#camVideo{width:100%;border-radius:12px;background:#000;max-height:50vh;object-fit:cover}
+#swapRes{max-height:50vh;overflow:auto}.sw-it{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.sw-it input{width:22px;height:22px;accent-color:var(--acc)}
+.paste summary{cursor:pointer;color:var(--mut);margin:10px 0 6px}.paste textarea,#qrTxt{width:100%;min-height:70px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--page);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;transition:transform .35s;max-width:90vw;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.t.flash,.t.flash.new,.t.r3.h::after,.pcard.r3 .pfront::after{animation:none}.bar i,.pcard .pback,.pcard .pfront,.toast{transition:none}}
 .long .grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
 .empty{color:var(--mut);padding:20px 4px;text-align:center}
 .list{white-space:pre-wrap;font-size:15px;background:var(--soft);border-radius:12px;padding:12px;margin:8px 0;max-height:320px;overflow:auto}
@@ -185,7 +231,8 @@ dialog::backdrop{background:rgba(10,12,20,.55)}
   <div class="tabs" role="tablist">
    <button role="tab" data-v="coll" aria-selected="true">Sammlung</button>
    <button role="tab" data-v="trade" aria-selected="false">Tauschen</button>
-   <button role="tab" data-v="opts" aria-selected="false">Einstellungen</button>
+   <button role="tab" data-v="goals" aria-selected="false">Erfolge</button>
+   <button role="tab" data-v="opts" aria-selected="false" aria-label="Einstellungen" title="Einstellungen" class="gear">⚙︎</button>
   </div>
 
   <section id="v-coll">
@@ -207,8 +254,13 @@ dialog::backdrop{background:rgba(10,12,20,.55)}
     </form>
     <p class="note hide" id="scanHint" style="margin:6px 0 0">Tipp: Ins leere Feld tippen und „Text scannen“ wählen. Dann die Kamera auf die Kartennummer halten und die Nummer antippen.</p>
     <div class="fb" id="fb" aria-live="polite"></div>
+    <div class="row" style="margin-bottom:0"><button type="button" class="btn ghost" id="packBtn">📦 Päckchen öffnen</button></div>
    </div>
-   <div class="filters" role="group" aria-label="Filter">
+   <div class="filters" id="layRow" role="group" aria-label="Ansicht">
+    <button data-lay="grid" aria-pressed="true">▦ Liste</button>
+    <button data-lay="album" aria-pressed="false">📖 Album</button>
+   </div>
+   <div class="filters" id="filterRow" role="group" aria-label="Filter">
     <button data-f="all" aria-pressed="true">Alle</button>
     <button data-f="miss" aria-pressed="false">Fehlen</button>
     <button data-f="dup" aria-pressed="false">Doppelt</button>
@@ -225,9 +277,26 @@ dialog::backdrop{background:rgba(10,12,20,.55)}
     <div class="list" id="swapText"></div>
     <div class="row"><button class="btn" id="copySwap">Kopieren</button><span id="copyMsg" style="color:var(--ok)"></span></div>
    </div>
+   <div class="panel">
+    <h2 style="margin:0;font-size:24px">Mit Freunden tauschen</h2>
+    <p style="margin:4px 0 0;color:var(--mut)">Zeigt euch gegenseitig euren Tausch-Code und scannt ihn mit dem Sammelalbum. Dann seht ihr sofort, wer wem welche Karte geben kann.</p>
+    <div class="row"><button class="btn" id="qrShow">Meinen Code zeigen</button><button class="btn ghost" id="qrScan">Code scannen</button></div>
+   </div>
    <div class="panel" id="sibPanel">
     <h2 style="margin:0;font-size:24px">Geschwister-Tausch</h2>
     <div id="sib"></div>
+   </div>
+  </section>
+
+  <section id="v-goals" class="hide">
+   <div class="panel">
+    <h2 style="margin:0 0 10px;font-size:24px">Erfolge</h2>
+    <div id="ach" class="achs"></div>
+   </div>
+   <div class="panel">
+    <h2 style="margin:0;font-size:24px">Teams</h2>
+    <p style="margin:4px 0 10px;color:var(--mut)">Wie weit bist du bei jedem Verein und Land? Tippen zeigt die Karten.</p>
+    <div id="teams" class="teams"></div>
    </div>
   </section>
 
@@ -270,6 +339,48 @@ dialog::backdrop{background:rgba(10,12,20,.55)}
  <button class="btn" style="width:100%" id="dClose">Fertig</button>
 </div></dialog>
 
+<dialog id="packDlg"><div class="dlg">
+ <div id="packIn">
+  <h3>Päckchen öffnen</h3>
+  <p class="meta">Tippe die Nummern aus deinem Päckchen ein. Dann deckst du die Karten eine nach der anderen auf.</p>
+  <input class="field" id="packEntry" placeholder="z. B. 12 147 LE-3" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="Kartennummern aus dem Päckchen" style="width:100%">
+  <div class="fb" id="packMsg" aria-live="polite"></div>
+  <div class="row"><button class="btn" id="packGo">Aufmachen</button><button class="btn ghost" id="packCancel">Abbrechen</button></div>
+ </div>
+ <div id="packShow" class="hide">
+  <p class="meta" id="packStep" style="text-align:center"></p>
+  <button class="pcard" id="packCard"></button>
+  <p class="meta" style="text-align:center">Tippen für die nächste Karte</p>
+ </div>
+ <div id="packSum" class="hide">
+  <h3>Fertig!</h3>
+  <div id="packList"></div>
+  <div class="row"><button class="btn" id="packDone">Fertig</button></div>
+ </div>
+</div></dialog>
+
+<dialog id="qrDlg"><div class="dlg">
+ <h3>Mein Tausch-Code</h3>
+ <p class="meta" id="qrMeta"></p>
+ <div id="qrBox" class="qrbox"></div>
+ <p class="meta">Dein Freund tippt in seinem Sammelalbum auf „Code scannen“. Oder schick ihm den Code als Text.</p>
+ <div class="row"><button class="btn ghost" id="qrCopy">Als Text kopieren</button><span id="qrCopyMsg" style="color:var(--ok)"></span></div>
+ <textarea id="qrTxt" class="hide" readonly aria-label="Tausch-Code als Text"></textarea>
+ <div class="row"><button class="btn" id="qrClose">Fertig</button></div>
+</div></dialog>
+
+<dialog id="camDlg"><div class="dlg">
+ <h3>Code scannen</h3>
+ <div id="camWrap"><video id="camVideo" playsinline muted></video><p class="meta" id="camMsg"></p></div>
+ <div id="swapRes" class="hide"></div>
+ <details class="paste" id="camPaste"><summary>Code als Text einfügen</summary>
+  <textarea id="camTxt" placeholder="SA1|…" aria-label="Tausch-Code einfügen"></textarea>
+  <div class="row"><button class="btn ghost" id="camTxtGo">Vergleichen</button></div>
+ </details>
+ <div class="row"><button class="btn hide" id="swapApply">Ausgewählte eintragen</button><button class="btn ghost" id="camClose">Schließen</button></div>
+</div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
 <dialog id="scanDlg"><div class="dlg">
  <h3>Foto auswerten</h3>
  <div id="scanBody" class="scanlist" style="margin:10px 0 16px"></div>
@@ -295,16 +406,121 @@ const teamVars=tm=>`--t1:${tm.c[0]};--t2:${tm.c[1]}`;
 const flagOf=f=>f.length===2?String.fromCodePoint(...[...f].map(ch=>0x1F1E6+ch.charCodeAt(0)-65)):String.fromCodePoint(0x1F3F4,...[...f.replace('-','').toLowerCase()].map(ch=>0xE0000+ch.charCodeAt(0)),0xE007F);
 const secBadge=(S,x)=>{const r=(S.rarity||{})[x.k],o=(S.note||{})[x.k];return[1,2,3].includes(r)?`<span class="rar r${r}">${RAR[r]}${o?' · '+esc(String(o)):''}</span>`:''};
 function confetti(){
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||$('.confetti'))return; // one burst at a time
  const box=document.createElement('div'),cols=['#6a2bd9','#d7262e','#f2c230','#21b8c9','#ec4fa3','#2fbf71'];box.className='confetti';box.setAttribute('aria-hidden','true');
  for(let i=0;i<60;i++){const s=document.createElement('i');s.style.cssText=`left:${Math.random()*100}%;background:${cols[i%cols.length]};animation-delay:${(Math.random()*.4).toFixed(2)}s;--dx:${Math.round((Math.random()-.5)*160)}px;--r:${Math.round(Math.random()*720)}deg`;box.append(s)}
  document.body.append(box);setTimeout(()=>box.remove(),2600);
 }
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),3500)}
+const loadJs=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.append(sc)});
+/* ---------- achievements and team progress ---------- */
+const ACH=[['c1','Erste Karte','🎴',s=>s.have>=1],['c50','50 Karten','🥉',s=>s.have>=50],['c100','100 Karten','🥈',s=>s.have>=100],['c250','250 Karten','🥇',s=>s.have>=250],
+ ['p25','Ein Viertel geschafft','📈',s=>s.pct>=25],['p50','Halbzeit!','⏱️',s=>s.pct>=50],['p75','Drei Viertel','🚀',s=>s.pct>=75],['p100','Album komplett!','🏆',s=>s.pct>=100],
+ ['sec','Erster Bereich komplett','✅',s=>s.secsDone>=1],['team','Erstes Team komplett','🛡️',s=>s.teamsDone>=1],['team5','5 Teams komplett','🏟️',s=>s.teamsDone>=5],
+ ['d10','10 doppelte zum Tauschen','🔁',s=>s.dupCards>=10],['r2','Erste seltene Karte','✨',s=>s.r2>=1],['r3','Super selten!','💎',s=>s.r3>=1],['r3x5','5 super seltene','👑',s=>s.r3>=5]];
+function statsOf(k,sid){
+ const S=SETS[sid],ks=kset(k,sid),p=progress(k,sid),tm={};let secsDone=0,r2=0,r3=0;
+ S.sections.forEach(x=>{if(ks.off.includes(x.k))return;let all=true;
+  x.cards.forEach(c=>{const n=cnt(ks,c),r=rarityOf(S,c);if(!n)all=false;else{if(r>=2)r2++;if(r===3)r3++}
+   if(c.team){const t=tm[c.team]=tm[c.team]||{have:0,tot:0};t.tot++;if(n)t.have++}});
+  if(all)secsDone++});
+ const teams=Object.entries(tm).filter(([,t])=>t.tot>=2).map(([name,t])=>({name,...t}));
+ return{...p,pct:p.tot?Math.floor(p.have/p.tot*100):0,dupCards:S.cards.filter(c=>cnt(ks,c)>1).length,secsDone,r2,r3,teams,teamsDone:teams.filter(t=>t.have===t.tot).length};
+}
+// achievements are stored per child and set, so each one is celebrated once; the first check after loading is silent
+function checkAch(){
+ const k=kid();if(!k)return;const s=statsOf(k,st.set),got=ACH.filter(a=>a[3](s)).map(a=>a[0]);
+ k.ach=k.ach&&typeof k.ach==='object'?k.ach:{};const had=k.ach[st.set];
+ if(!Array.isArray(had)){k.ach[st.set]=got;persist(k);return}
+ const neu=got.filter(id=>!had.includes(id));if(!neu.length)return;
+ k.ach[st.set]=[...had,...neu];persist(k);
+ const a=ACH.find(x=>x[0]===neu[neu.length-1]);toast(`${a[2]} Neuer Erfolg: ${a[1]}`);confetti();
+}
+const light=c=>{const n=parseInt(c.slice(1),16);return(.2126*(n>>16)+.7152*(n>>8&255)+.0722*(n&255))/255>.8};
+function renderGoals(){
+ const k=kid(),s=statsOf(k,st.set),have=(k.ach||{})[st.set]||[];
+ $('#ach').innerHTML=ACH.map(a=>{const on=have.includes(a[0]);return`<div class="ach${on?' on':''}"><span class="ai" aria-hidden="true">${on?a[2]:'🔒'}</span><span>${esc(a[1])}${on?'':'<span class="sr"> (noch nicht)</span>'}</span></div>`}).join('');
+ $('#teams').innerHTML=s.teams.sort((a,b)=>b.have/b.tot-a.have/a.tot||a.name.localeCompare(b.name,'de')).map(t=>{const tm=TEAMS[t.name],pc=Math.round(t.have/t.tot*100),col=tm?(light(tm.c[0])?tm.c[1]:tm.c[0]):'var(--acc)';
+  return`<button class="tp${t.have===t.tot?' done':''}" data-team="${esc(t.name)}" style="--p:${pc};--tc:${col}"><span class="ring"><i>${pc}%</i></span><span class="tn">${tm&&tm.flag?flagOf(tm.flag)+' ':''}${esc(t.name)}</span><small>${t.have} / ${t.tot}${t.have===t.tot?' ✓':''}</small></button>`}).join('')||'<p class="empty">In dieser Serie gibt es keine Teams.</p>';
+}
+/* ---------- album ---------- */
+function pgInfo(){const al=$('#album');if(!al)return;const i=Math.round(al.scrollLeft/(al.clientWidth||1));st.page=i;$('#pgInfo').textContent=`Seite ${i+1} von ${al.children.length}`}
+/* ---------- pack opening ---------- */
+let pack=null;
+const packPart=id=>['packIn','packShow','packSum'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));
+function openPack(){$('#packEntry').value='';$('#packMsg').textContent='';packPart('packIn');$('#packDlg').showModal();$('#packEntry').focus()}
+function packGo(){
+ const S=SETS[st.set],ks=kset(kid(),st.set),cards=[],bad=[],seen={};
+ parseCodes($('#packEntry').value,S).forEach(t=>{const c=S.by[norm(t)];if(!c){bad.push(t);return}const n=seen[c.k]??cnt(ks,c);seen[c.k]=n+1;cards.push({c,isNew:n===0})});
+ if(!cards.length){$('#packMsg').innerHTML=`<span class="n">${bad.length?'✗ unbekannt: '+bad.map(esc).join(', '):'Bitte die Nummern eintippen.'}</span>`;return}
+ pack={cards,bad,i:-1};applyCodes(cards.map(x=>x.c.id),1);packPart('packShow');packNext();
+}
+function packNext(){
+ if(!pack)return;pack.i++;if(pack.i>=pack.cards.length){packSum();return}
+ const {c,isNew}=pack.cards[pack.i],S=SETS[st.set],tm=TEAMS[c.team],r=rarityOf(S,c),el=$('#packCard');
+ $('#packStep').textContent=`Karte ${pack.i+1} von ${pack.cards.length}`;
+ el.className='pcard'+(r?' r'+r:'');el.style.cssText=tm?teamVars(tm):'';
+ el.innerHTML=`<span class="pback" aria-hidden="true"></span><span class="pfront"><span class="pband"></span><span class="pnum">${esc(c.id)}</span><span class="pname">${esc(c.name)}</span><span class="pteam">${tm&&tm.flag?flagOf(tm.flag)+' ':''}${esc(c.team)}</span>${r?`<span class="prar">${RAR[r]}</span>`:''}<span class="stamp ${isNew?'new':'dup'}">${isNew?'NEU!':'DOPPELT'}</span></span>`;
+ el.setAttribute('aria-label',`Karte ${pack.i+1}: ${c.id} ${c.name}, ${isNew?'neu':'doppelt'}${r?', '+RAR[r]:''}. Tippen für die nächste.`);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('flip')));
+}
+function packSum(){
+ const n=pack.cards.filter(x=>x.isNew).length;packPart('packSum');
+ $('#packList').innerHTML=`<p class="meta">${pack.cards.length} Karten: <b>${n} neu</b>, ${pack.cards.length-n} doppelt${pack.bad.length?' · ✗ unbekannt: '+pack.bad.map(esc).join(', '):''}</p><ul class="plist">${pack.cards.map(x=>`<li><b>${esc(x.c.id)}</b> ${esc(x.c.name)} <span class="tag ${x.isNew?'new':'dup'}">${x.isNew?'neu':'doppelt'}</span></li>`).join('')}</ul>`;
+ pack=null;
+}
+/* ---------- swap with friends: code = have/duplicate bitmaps of the set, as QR or text ---------- */
+const b64u=a=>btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),ch=>ch.charCodeAt(0));
+function swapCode(){
+ const k=kid(),S=SETS[st.set],ks=kset(k,st.set),n=S.cards.length,have=new Uint8Array(Math.ceil(n/8)),dup=new Uint8Array(Math.ceil(n/8));
+ S.cards.forEach((c,i)=>{const m=cnt(ks,c);if(m)have[i>>3]|=1<<(i&7);if(m>1)dup[i>>3]|=1<<(i&7)});
+ return['SA1',S.id,n,encodeURIComponent(k.name),b64u(have),b64u(dup)].join('|');
+}
+function readSwap(txt){
+ const p=String(txt).trim().split('|');if(p.length!==6||p[0]!=='SA1')throw new Error('Das ist kein Tausch-Code.');
+ const S=SETS[p[1]];if(!S)throw new Error('Diese Kartenserie ist hier nicht geladen.');
+ if(+p[2]!==S.cards.length)throw new Error('Ihr habt verschiedene Checklisten-Dateien.');
+ let have,dup,name;try{have=unb64u(p[4]);dup=unb64u(p[5]);name=decodeURIComponent(p[3]).slice(0,24)}catch(e){throw new Error('Der Code ist beschädigt.')}
+ const need=Math.ceil(S.cards.length/8);if(have.length!==need||dup.length!==need)throw new Error('Der Code ist beschädigt.');
+ const bit=(a,i)=>!!(a[i>>3]&1<<(i&7));return{set:p[1],name:name||'Freund',has:i=>bit(have,i),dup:i=>bit(dup,i)};
+}
+async function showQr(){
+ try{await loadJs('vendor/qrcode.js')}catch(e){toast('Der QR-Code kann gerade nicht geladen werden.');return}
+ const qr=qrcode(0,'M');qr.addData(swapCode());qr.make();
+ $('#qrBox').innerHTML=qr.createSvgTag({cellSize:6,margin:4,scalable:true});
+ $('#qrMeta').textContent=`${kid().name} · ${SETS[st.set].title}`;$('#qrCopyMsg').textContent='';$('#qrTxt').classList.add('hide');$('#qrDlg').showModal();
+}
+function showSwap(f){
+ if(st.set!==f.set){st.set=f.set;saveUi();render()}
+ const k=kid(),S=SETS[st.set],ks=kset(k,st.set),give=[],get=[];
+ S.cards.forEach((c,i)=>{const m=cnt(ks,c);if(m>1&&!f.has(i))give.push(c);if(!m&&f.dup(i))get.push(c)});
+ const li=(a,kind)=>a.length?a.map(c=>`<label class="sw-it"><input type="checkbox" data-sw="${kind}" value="${esc(c.k)}"><span><b>${esc(c.id)}</b> ${esc(c.name)}</span></label>`).join(''):'<p class="meta">Nichts.</p>';
+ $('#swapRes').innerHTML=`<p style="margin:6px 0"><b>Du kannst ${esc(f.name)} geben (${give.length}):</b></p>${li(give,'give')}<p style="margin:12px 0 6px"><b>${esc(f.name)} kann dir geben (${get.length}):</b></p>${li(get,'get')}<p class="meta">Hakt an, was ihr wirklich tauscht. Dein Freund trägt seine Seite auf seinem Gerät ein.</p>`;
+ stopCam();$('#camWrap').classList.add('hide');$('#camPaste').open=false;$('#swapRes').classList.remove('hide');$('#swapApply').classList.toggle('hide',!(give.length||get.length));
+}
+function applySwap(){
+ const k=kid();let n=0;$$('#swapRes input:checked').forEach(i=>{change(k,st.set,i.value,i.dataset.sw==='give'?-1:1);n++});
+ $('#camDlg').close();if(n){persist(k);render();fb(`<span class="y">🤝 ${n} Karte${n>1?'n':''} getauscht und eingetragen.</span>`)}
+}
+let camStream=null,camTimer=null;
+async function openCam(){
+ $('#swapRes').classList.add('hide');$('#swapApply').classList.add('hide');$('#camWrap').classList.remove('hide');$('#camTxt').value='';$('#camMsg').textContent='Kamera startet …';$('#camDlg').showModal();
+ try{
+  await loadJs('vendor/jsQR.js');camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+  const v=$('#camVideo');v.srcObject=camStream;await v.play();$('#camMsg').textContent='Halte die Kamera auf den Code deines Freundes.';
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+  camTimer=setInterval(()=>{if(!v.videoWidth)return;const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);
+   const r=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});
+   if(r&&r.data){try{showSwap(readSwap(r.data))}catch(e){$('#camMsg').textContent=e.message}}},250);
+ }catch(e){stopCam();$('#camMsg').textContent='Die Kamera geht hier nicht. Du kannst den Code auch als Text einfügen.';$('#camPaste').open=true}
+}
+function stopCam(){clearInterval(camTimer);camTimer=null;if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
 const KCOL=['#0f7b6c','#e0641b','#2a62d9','#b0237f','#5c8a12','#7a4bd1'];
 const SETS={};
-let kids=[], st={kid:null,set:'ma2627',view:'coll',f:'all',q:'',mode:1}, lastBatch=null, open=null;
+let kids=[], st={kid:null,set:'ma2627',view:'coll',f:'all',q:'',mode:1,lay:'grid'}, lastBatch=null, open=null;
 try{Object.assign(st,JSON.parse(localStorage.getItem('sa-ui')||'{}'));st.view='coll';st.f='all';st.q='';st.mode=1}catch(e){}
-const saveUi=()=>{try{localStorage.setItem('sa-ui',JSON.stringify({kid:st.kid,set:st.set}))}catch(e){}};
+const saveUi=()=>{try{localStorage.setItem('sa-ui',JSON.stringify({kid:st.kid,set:st.set,lay:st.lay}))}catch(e){}};
 
 /* ---------- storage: shared db when available, else this device ---------- */
 const store={db:null,mode:'wait',timers:{},busy:{},dirty:{}};
@@ -388,7 +604,7 @@ function useSets(d){
 }
 async function loadSets(){
  let d=null;
- try{const r=await fetch('data/checklists.json');if(r.ok)d=await r.json()}catch(e){}
+ try{const r=await fetch('data/checklists.json');if(r.ok){d=await r.json();if(validSets(d))try{localStorage.setItem('sa-sets',JSON.stringify(d))}catch(e){}}}catch(e){}
  if(!validSets(d))try{d=JSON.parse(localStorage.getItem('sa-sets')||'null')}catch(e){d=null}
  if(validSets(d))useSets(d);
 }
@@ -425,8 +641,9 @@ function render(){
  $('#title').textContent=k.name+(/[sßxz]$/i.test(k.name)?'’':'s')+' Sammelalbum';
  $('#sets').innerHTML=SET_IDS.map(id=>{const p=progress(k,id);return`<button class="setbtn" data-set="${id}" style="--sc:${SETS[id].color}" aria-pressed="${id===st.set}"><b>${esc(SETS[id].short)}</b><small>${esc(SETS[id].maker)} · ${p.have} von ${p.tot}</small></button>`}).join('');
  $$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===st.view));
- ['coll','trade','opts'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==st.view));
- if(st.view==='coll')renderColl();else if(st.view==='trade')renderTrade();else renderOpts();
+ ['coll','trade','goals','opts'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==st.view));
+ checkAch();
+ if(st.view==='coll')renderColl();else if(st.view==='trade')renderTrade();else if(st.view==='goals')renderGoals();else renderOpts();
 }
 function renderColl(){
  const k=kid(),S=SETS[st.set],ks=kset(k,st.set),p=progress(k,st.set);
@@ -442,6 +659,13 @@ function renderColl(){
  const tile=c=>{const n=cnt(ks,c),pp=(ks.p[c.k]||[]);const last=c.name.includes(' / ')?c.name:c.name.split(' ').slice(-1)[0];
   const tm=TEAMS[c.team],r=rarityOf(S,c);
   return`<button class="t${n?' h':''}${tm?' tc':''}${r?' r'+r:''}"${tm?` style="${teamVars(tm)}"`:''} data-c="${esc(c.k)}" aria-label="${esc(c.id+' '+c.name+(n?', '+n+' Stück':', fehlt')+(r?', '+RAR[r]:''))}"><span class="num">${esc(c.id)}</span><span class="nm">${esc(last)}</span>${n>1?`<span class="x">×${n}</span>`:''}${tm&&tm.flag?`<span class="fl" aria-hidden="true">${flagOf(tm.flag)}</span>`:''}${pp.length&&pk?`<span class="dots">${pp.map(v=>`<i style="background:${esc((pk.kinds.find(x=>x[0]===v)||[])[2]||'')}"></i>`).join('')}</span>`:''}</button>`};
+ $('#filterRow').classList.toggle('hide',st.lay==='album');$$('#layRow button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lay===st.lay));
+ if(st.lay==='album'){
+  const pages=[];S.sections.forEach(x=>{const n=Math.ceil(x.cards.length/9);for(let i=0;i<n;i++)pages.push({x,cards:x.cards.slice(i*9,i*9+9),part:i+1,parts:n})});
+  const old=$('#album'),at=old?Math.round(old.scrollLeft/(old.clientWidth||1)):st.page||0;
+  $('#secs').innerHTML=`<div class="albnav"><button class="btn ghost" data-pg="-1" aria-label="Vorige Seite">‹</button><span id="pgInfo" aria-live="polite"></span><button class="btn ghost" data-pg="1" aria-label="Nächste Seite">›</button></div><div class="album" id="album">${pages.map((g,i)=>`<div class="page" role="group" aria-label="Seite ${i+1}"><div class="ptitle">${esc(g.x.label)}${g.parts>1?` <small>${g.part}/${g.parts}</small>`:''}</div><div class="pgrid">${g.cards.map(tile).join('')}</div></div>`).join('')}</div>`;
+  const al=$('#album');al.scrollLeft=at*al.clientWidth;al.onscroll=pgInfo;pgInfo();return;
+ }
  let html='';
  S.sections.forEach(x=>{
   const vis=x.cards.filter(show);if(!vis.length)return;
@@ -584,6 +808,20 @@ document.addEventListener('click',e=>{
  if(t.dataset.kid){st.kid=t.dataset.kid;saveUi();lastBatch=null;fb('');render()}
  else if(t.id==='addKid'){st.adding=true;$('#welcome').classList.remove('hide');$('#welcomeName').focus()}
  else if(t.classList.contains('pickSets'))$('#setsFile').click();
+ else if(t.dataset.lay){st.lay=t.dataset.lay;saveUi();render()}
+ else if(t.dataset.pg){const al=$('#album');if(al)al.scrollBy({left:al.clientWidth*+t.dataset.pg,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+ else if(t.dataset.team){st.view='coll';st.lay='grid';st.f='all';st.q=t.dataset.team;$('#q').value=st.q;render();scrollTo(0,0)}
+ else if(t.id==='packBtn')openPack();
+ else if(t.id==='packGo')packGo();
+ else if(t.id==='packCard')packNext();
+ else if(t.id==='packCancel'||t.id==='packDone')$('#packDlg').close();
+ else if(t.id==='qrShow')showQr();
+ else if(t.id==='qrClose')$('#qrDlg').close();
+ else if(t.id==='qrCopy'){const c=swapCode();navigator.clipboard.writeText(c).then(()=>$('#qrCopyMsg').textContent='Kopiert!',()=>{$('#qrTxt').value=c;$('#qrTxt').classList.remove('hide');$('#qrTxt').select()})}
+ else if(t.id==='qrScan')openCam();
+ else if(t.id==='camTxtGo'){try{showSwap(readSwap($('#camTxt').value))}catch(e){$('#camMsg').textContent=String(e.message||e);$('#camWrap').classList.remove('hide')}}
+ else if(t.id==='swapApply')applySwap();
+ else if(t.id==='camClose')$('#camDlg').close();
  else if(t.dataset.set){st.set=t.dataset.set;saveUi();fb('');render()}
  else if(t.dataset.v){st.view=t.dataset.v;render()}
  else if(t.dataset.f){st.f=t.dataset.f;render()}
@@ -624,13 +862,16 @@ $('#q').addEventListener('input',e=>{st.q=e.target.value;renderColl()});
 $('#secToggles').addEventListener('change',e=>{const x=e.target.dataset.sec;if(!x)return;const k=kid(),ks=kset(k,st.set);ks.off=ks.off.filter(s=>s!==x);if(!e.target.checked)ks.off.push(x);persist(k)});
 $('#scanFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)scan(f)});
 $('#dlg').addEventListener('close',()=>{open=null});
+$('#camDlg').addEventListener('close',stopCam);
+$('#packEntry').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();packGo()}});
 const flushAll=()=>{Object.keys(store.timers).forEach(id=>{if(store.dirty[id]){clearTimeout(store.timers[id]);flush(id)}})};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAll()});
 addEventListener('pagehide',flushAll);
 
 // iOS/iPadOS have on-device "Text scannen" in every text field (better than any OCR we could ship); iPadOS reports as Mac
 if(isIOS)$('#scanHint').classList.remove('hide');
-navigator.storage?.persist?.().catch(()=>{}); // ask the browser not to evict collections and checklists
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{}); // offline launch // ask the browser not to evict collections and checklists
 loadSets().then(()=>{render();initStore();initSample()}).catch(()=>{$('#status').textContent='Checklisten konnten nicht geladen werden.'});
 }
 </script>

@@ -31,7 +31,7 @@ async def main():
             engine = os.environ.get("BROWSER", "chromium")  # chromium or webkit (Safari's engine)
             print("browser:", engine)
             b = await (p.chromium.launch(executable_path=os.environ.get("CHROME_PATH") or None, args=["--no-sandbox"]) if engine == "chromium" else p.webkit.launch())
-            ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+            ctx = await b.new_context(service_workers="block", viewport={"width": 390, "height": 844}, device_scale_factor=2)
             pg = await ctx.new_page()
             pg.on("pageerror", lambda e: errors.append(str(e)))
             pg.on("console", lambda m: m.type == "error" and errors.append(m.text))
@@ -98,7 +98,7 @@ async def main():
             await pg.reload(); await pg.wait_for_selector("#main:not(.hide)", timeout=8000); await pg.wait_for_timeout(1000)
             print("after reload status:", await pg.inner_text("#status"), "|", await pg.inner_text("#kids"))
             # desktop + dark
-            pg2 = await (await b.new_context(viewport={"width": 1100, "height": 900}, color_scheme="dark")).new_page()
+            pg2 = await (await b.new_context(service_workers="block", viewport={"width": 1100, "height": 900}, color_scheme="dark")).new_page()
             pg2.on("pageerror", lambda e: errors.append(str(e)))
             await pg2.add_init_script(MOCK)
             await pg2.goto("http://localhost:8765/index.html")
@@ -107,7 +107,7 @@ async def main():
             await pg2.fill("#entry", "1-40 52 52 99 128 146"); await pg2.click("#entryBtn")
             await pg2.screenshot(path=str(SHOTS)+"/08_desktop_dark.png")
             # public site: no checklist on the server -> load the file once per device
-            ctx3 = await b.new_context(viewport={"width": 390, "height": 844})
+            ctx3 = await b.new_context(service_workers="block", viewport={"width": 390, "height": 844})
             await ctx3.route("**/data/checklists.json", lambda r: r.fulfill(status=404, body=""))
             pg3 = await ctx3.new_page()
             pg3.on("pageerror", lambda e: errors.append(str(e)))
@@ -166,7 +166,7 @@ async def main():
             await pg3.screenshot(path=str(SHOTS)+"/13_colours_ax.png", full_page=True)
             # iPhone in Safari: home-screen notice; "Später" hides it; hidden in the home-screen app
             ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
-            ctx4 = await b.new_context(viewport={"width": 390, "height": 844}, user_agent=ua)
+            ctx4 = await b.new_context(service_workers="block", viewport={"width": 390, "height": 844}, user_agent=ua)
             pg4 = await ctx4.new_page(); pg4.on("pageerror", lambda e: errors.append(str(e)))
             await pg4.goto("http://localhost:8765/index.html"); await pg4.wait_for_selector("#welcome:not(.hide)", timeout=15000)
             assert await pg4.is_visible("#a2hs") and await pg4.is_hidden("#a2hsBak")
@@ -186,6 +186,69 @@ async def main():
             await pg6.goto("http://localhost:8765/index.html"); await pg6.wait_for_selector("#main:not(.hide)", timeout=15000)
             await pg6.evaluate("window.__full=1"); await pg6.fill("#entry", "30"); await pg6.press("#entry", "Enter")
             assert "Speichern auf diesem Gerät klappt nicht" in await pg6.inner_text("#status"), await pg6.inner_text("#status")
+            # new features: achievements, team progress, pack opening, album, swap code, all in local mode
+            ctx7 = await b.new_context(service_workers="block", viewport={"width": 390, "height": 844})
+            q = await ctx7.new_page(); q.on("pageerror", lambda e: errors.append(str(e)))
+            await q.goto("http://localhost:8765/index.html"); await q.wait_for_selector("#welcome:not(.hide)", timeout=15000)
+            await q.fill("#welcomeName", "Lena"); await q.click("#welcomeForm button")
+            await q.fill("#entry", "23 23 24 24 25"); await q.press("#entry", "Enter")
+            await q.wait_for_selector("#toast.on"); assert "Erste Karte" in await q.inner_text("#toast")
+            await q.click("[data-v=goals]")
+            assert await q.locator(".ach.on").count() >= 1 and "Arsenal" in await q.inner_text("#teams")
+            await q.click('.tp[data-team="Arsenal"]')
+            assert await q.input_value("#q") == "Arsenal" and await q.is_visible("#v-coll")
+            await q.fill("#q", ""); await q.dispatch_event("#q", "input")
+            # pack opening
+            await q.click("#packBtn"); await q.fill("#packEntry", "26 26 999"); await q.press("#packEntry", "Enter")
+            assert "NEU!" in await q.inner_text("#packCard") and "26" in await q.inner_text("#packCard")
+            await q.click("#packCard"); assert "DOPPELT" in await q.inner_text("#packCard")
+            await q.click("#packCard"); summary = await q.inner_text("#packList")
+            assert "2 Karten: 1 neu, 1 doppelt" in summary and "999" in summary, summary
+            await q.click("#packDone")
+            # album: pages, swipe buttons, position kept after adding a card
+            await q.click('[data-lay="album"]'); assert await q.is_hidden("#filterRow")
+            assert (await q.inner_text("#pgInfo")).startswith("Seite 1 von")
+            await q.click('[data-pg="1"]'); await q.wait_for_timeout(900)
+            assert (await q.inner_text("#pgInfo")).startswith("Seite 2 von"), await q.inner_text("#pgInfo")
+            await q.click('#album .t[data-c="12"]'); await q.wait_for_timeout(200)
+            assert (await q.inner_text("#pgInfo")).startswith("Seite 2 von") and "h" in (await q.get_attribute('#album .t[data-c="12"]', "class")).split()
+            await q.screenshot(path=str(SHOTS)+"/14_album.png")
+            await q.click('[data-lay="grid"]')
+            # swap code: QR generated, read back with jsQR, compared on a second child
+            await q.click("[data-v=trade]"); await q.click("#qrShow"); await q.wait_for_selector("#qrBox svg")
+            code = await q.evaluate("""async () => {
+              const svg = document.querySelector('#qrBox svg').cloneNode(true); svg.setAttribute('width', 600); svg.setAttribute('height', 600);
+              const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)); await img.decode();
+              const c = document.createElement('canvas'); c.width = c.height = 600; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 600, 600); x.drawImage(img, 0, 0, 600, 600);
+              await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/jsQR.js'; s.onload = ok; s.onerror = no; document.head.append(s) });
+              const r = jsQR(x.getImageData(0, 0, 600, 600).data, 600, 600); return r && r.data }""")
+            assert code and code.startswith("SA1|ma2627|559|Lena|"), code
+            await q.screenshot(path=str(SHOTS)+"/15_qr.png"); await q.click("#qrClose")
+            await q.click("#addKid"); await q.fill("#welcomeName", "Max"); await q.click("#welcomeForm button")
+            await q.click("[data-v=coll]"); await q.fill("#entry", "23 30 30"); await q.press("#entry", "Enter")
+            await q.click("[data-v=trade]"); await q.click("#qrScan")
+            await q.wait_for_timeout(500); await q.evaluate("document.querySelector('#camPaste').open = true")  # no camera in the test browser: use the text fallback
+            await q.fill("#camTxt", "kaputt"); await q.click("#camTxtGo"); assert "kein Tausch-Code" in await q.inner_text("#camMsg")
+            await q.fill("#camTxt", code); await q.click("#camTxtGo")
+            res = await q.text_content("#swapRes")
+            assert "Du kannst Lena geben (1)" in res and "Lena kann dir geben (2)" in res, res  # Max: 30 twice; Lena: 24 and 26 twice
+            for box in await q.locator("#swapRes input").all():
+                await box.check()
+            await q.click("#swapApply"); await q.click("[data-v=coll]")
+            assert "getauscht" in await q.inner_text("#fb")
+            for c in ("24", "26"):
+                assert "h" in (await q.get_attribute(f'.t[data-c="{c}"]', "class")).split()
+            assert "×" not in await q.text_content('.t[data-c="30"]')
+            # offline start with the service worker (Chromium only: Playwright's WebKit can't emulate offline with a service worker)
+            if engine == "chromium":
+                ctx8 = await b.new_context(service_workers="allow", viewport={"width": 390, "height": 844})
+                o = await ctx8.new_page(); o.on("pageerror", lambda e: errors.append(str(e)))
+                await o.goto("http://localhost:8765/index.html"); await o.wait_for_selector("#welcome:not(.hide)", timeout=15000)
+                await o.fill("#welcomeName", "Lena"); await o.click("#welcomeForm button")
+                await o.evaluate("navigator.serviceWorker.ready.then(() => new Promise(r => setTimeout(r, 500)))")
+                await ctx8.set_offline(True); await o.reload(); await o.wait_for_selector("#main:not(.hide)", timeout=15000)
+                assert "Lena" in await o.inner_text("#kids")
+                await ctx8.set_offline(False)
             await b.close()
     finally:
         srv.terminate()

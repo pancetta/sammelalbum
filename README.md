@@ -2,6 +2,8 @@
 
 A small web app for kids to track their football trading card collections: one collection per child, showing what they have, what's missing and what's doubled, with swap lists. The interface is in German.
 
+Features: quick entry by card number, pack opening with card flips, list or album view (9 cards per page, swipe to turn), team colours and rarity, achievements and progress per team, swap lists, swapping with siblings and with friends by QR code (or the code as text), backup to a file. Once opened, it also starts offline (service worker).
+
 This is an unofficial fan project, not affiliated with Topps, Panini, UEFA or FIFA. Trademarks belong to their owners.
 
 ## Checklists are not included
@@ -44,5 +46,7 @@ See `HANDOFF.md` for architecture notes.
 ## Licence
 
 Code: GPL-3.0, see `LICENSE`.
+
+QR codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 (MIT) and [jsQR](https://github.com/cozmo/jsQR) 1.4.0 (Apache-2.0), in `app/vendor/` with their licences.
 
 Fonts: Barlow and Barlow Condensed by The Barlow Project Authors, SIL Open Font License 1.1 (`app/fonts/OFL.txt`), served with the site.
