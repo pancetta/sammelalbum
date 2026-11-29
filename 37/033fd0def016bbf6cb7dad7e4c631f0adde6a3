@@ -1,0 +1,39 @@
+README.md
+  s_deb1a0a8eaa276::t_f6ba8241af2c4b 14
+app/index.html
+  s_deb1a0a8eaa276::t_44221802729239 278-284,286-291
+  s_deb1a0a8eaa276::t_35af8724c40bbe 499
+  s_deb1a0a8eaa276::t_15030e72b5f1fd 370-371
+  s_deb1a0a8eaa276::t_44c9d48d4893cf 101,103-116,118-124
+  s_deb1a0a8eaa276::t_43d8141b7a2091 440
+  s_deb1a0a8eaa276::t_9e41035a4c7a20 430-431
+  s_deb1a0a8eaa276::t_cd2270c58779f5 438
+  s_deb1a0a8eaa276::t_26a7f7b497d9db 487-488,490-491,495-497
+  s_deb1a0a8eaa276::t_ee22ef0fecdd34 285
+  s_deb1a0a8eaa276::t_d0796fd3bf726c 513-514
+  s_deb1a0a8eaa276::t_e1575d8b57fc1b 522
+  s_deb1a0a8eaa276::t_9403741af9766a 84,117
+tools/build_data.py
+  s_deb1a0a8eaa276::t_4349e9965a6957 42-45,47,62-76
+  s_deb1a0a8eaa276::t_4450a03020562b 46,48
+HANDOFF.md
+  s_deb1a0a8eaa276::t_f6ba8241af2c4b 78
+tools/test_app.py
+  s_deb1a0a8eaa276::t_7c51283116d716 142-158
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "37033fd0def016bbf6cb7dad7e4c631f0adde6a3",
+  "prompts": {},
+  "sessions": {
+    "s_deb1a0a8eaa276": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a1b68d3c-5051-4f00-9abb-f72ad2460169",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Robert Speck <pancetta@users.noreply.github.com>"
+    }
+  }
+}
