@@ -1,0 +1,6 @@
+shots/
+__pycache__/
+.DS_Store
+# Checklists are private (copyright), see README
+checklists/
+app/data/
