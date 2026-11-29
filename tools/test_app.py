@@ -33,10 +33,14 @@ async def main():
             pg = await ctx.new_page()
             pg.on("pageerror", lambda e: errors.append(str(e)))
             pg.on("console", lambda m: m.type == "error" and errors.append(m.text))
+            outside = []  # privacy: the page must not contact any other host (fonts are self-hosted)
+            pg.on("request", lambda r: not r.url.startswith(("http://localhost:8765/", "data:", "blob:")) and outside.append(r.url))
             await pg.add_init_script(MOCK)
             await pg.goto("http://localhost:8765/index.html")
             await pg.wait_for_selector("#welcome:not(.hide)", timeout=8000)
             await pg.screenshot(path=str(SHOTS)+"/01_welcome.png")
+            await pg.evaluate("document.fonts.ready")
+            assert await pg.evaluate("""[...document.fonts].some(f => f.family === 'Barlow Condensed' && f.status === 'loaded')"""), "fonts not loaded"
             await pg.fill("#welcomeName", "Lena"); await pg.click("#welcomeForm button")
             await pg.wait_for_selector("#main:not(.hide)")
             await pg.fill("#entry", "23 147 LE-3 GH 1 999 10-12 23 aoh5")
@@ -84,6 +88,7 @@ async def main():
             await pg.screenshot(path=str(SHOTS)+"/06_ax.png")
             await pg.click('[data-v="opts"]')
             await pg.screenshot(path=str(SHOTS)+"/07_opts.png", full_page=True)
+            assert not outside, outside
             print("db docs:", list((await pg.evaluate("window.__db")).keys()))
             # reload -> persisted
             await pg.reload(); await pg.wait_for_selector("#main:not(.hide)", timeout=8000); await pg.wait_for_timeout(1000)

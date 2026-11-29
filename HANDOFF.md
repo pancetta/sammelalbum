@@ -75,7 +75,7 @@ If the kids have used the claude.ai version: in that version, go to Einstellunge
 - Check the corrected card numbers against real cards. The source listed 339 and 447 twice and had no 338 or 446; the app has 338 Nuno Mendes (Attax Master), 339 João Neves, 446 Bremer and 447 Khéphren Thuram.
 - Match Attax has Mirror Foil and Rainbow Foil versions, which aren't modelled. Adrenalyn 2027 rare versions aren't modelled either, because no list was found.
 - More sets will come during the season (Match Attax Extra in spring, Adrenalyn updates). Adding one means a new `checklists/<id>.txt`, and an entry in `checklists/sets.json`; the app picks up whatever sets the file contains.
-- Fonts load from Google Fonts. There is no favicon and no web-app manifest, so adding it to the home screen gives a plain icon; a manifest and icon would help on iPad.
+- Done: fonts are self-hosted in `app/fonts/` (latin and latin-ext subsets, OFL), so the page contacts no third-party host; the test fails if it does. Favicon, icons and web-app manifest are in `app/`.
 - A few checklist names were fixed by hand where the sources had obvious typos, and a few teams are blank (World Cup 2026 Stars and other insert sections). Fine for now.
 
 ## Working preferences

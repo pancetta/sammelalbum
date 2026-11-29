@@ -42,3 +42,5 @@ See `HANDOFF.md` for architecture notes.
 ## Licence
 
 Code: GPL-3.0, see `LICENSE`.
+
+Fonts: Barlow and Barlow Condensed by The Barlow Project Authors, SIL Open Font License 1.1 (`app/fonts/OFL.txt`), served with the site.
