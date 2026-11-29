@@ -81,7 +81,7 @@ button{cursor:pointer;border:0;background:none}
 .filters button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
 .filters input{flex:1 1 160px;min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--page);padding:0 14px;font-size:16px}
 .sec{background:var(--page);border-radius:18px;border:1px solid var(--line);margin-bottom:12px;padding:12px 14px 14px}
-.sec>summary{list-style:none;display:flex;align-items:baseline;gap:10px;cursor:pointer;min-height:36px}
+.sec>summary{list-style:none;display:flex;flex-wrap:wrap;row-gap:4px;align-items:baseline;gap:10px;cursor:pointer;min-height:36px}
 .sec>summary::-webkit-details-marker{display:none}
 .sec h2{font-size:22px;margin:0;line-height:1.1}
 .sec .cnt{margin-left:auto;color:var(--mut);font-size:15px;white-space:nowrap}
@@ -98,8 +98,30 @@ button{cursor:pointer;border:0;background:none}
 .t .dots{position:absolute;bottom:4px;display:flex;gap:2px}
 .t .dots i{width:7px;height:7px;border-radius:50%;border:1px solid #fff}
 .t.flash{animation:pop .5s}
+.t.flash.new{animation:pop .5s,glow 1.2s}
 @keyframes pop{40%{transform:scale(1.12)}}
-@media (prefers-reduced-motion:reduce){.t.flash{animation:none}.bar i{transition:none}}
+@keyframes glow{from{box-shadow:0 0 0 0 rgba(242,194,48,.95)}to{box-shadow:0 0 0 16px rgba(242,194,48,0)}}
+/* team colours: a two-colour band on top, faint until the card is owned */
+.t.tc::before{content:'';position:absolute;left:4px;right:4px;top:4px;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--t1) 50%,var(--t2) 50%);box-shadow:0 0 0 1px rgba(0,0,0,.18);opacity:.45}
+.t.h.tc::before{opacity:1}
+.t .fl{position:absolute;left:3px;bottom:2px;font-size:12px;line-height:1}
+.team .sw{display:inline-block;width:16px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:linear-gradient(90deg,var(--t1) 50%,var(--t2) 50%);box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+/* rarity: silver, gold, holo */
+.t.r1{border-color:#a7aebb}.t.r2{border-color:#d4a72c}.t.r3{border-color:#e05bd0}
+.t.r1.h{box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 2px 0 rgba(0,0,0,.15)}
+.t.r2.h{border-color:#f0c64a;box-shadow:inset 0 0 0 2px #f0c64a,0 2px 0 rgba(0,0,0,.15)}
+.t.r3.h{border-color:#ffd54a;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 0 10px rgba(224,91,208,.55)}
+.t.r2.h::after,.t.r3.h::after{content:'';position:absolute;inset:0;border-radius:6px;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 48%,transparent 60%)}
+.t.r3.h::after{background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.5) 40%,rgba(255,140,230,.4) 48%,rgba(120,220,255,.4) 56%,transparent 72%);background-size:260% 100%;animation:holo 3.2s linear infinite}
+@keyframes holo{from{background-position:100% 0}to{background-position:-160% 0}}
+.rar{font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;align-self:center}
+.rar.r1{background:light-dark(#eceff3,#2a2e37);color:light-dark(#4d5562,#c3c9d4)}
+.rar.r2{background:light-dark(#fff3cf,#3d3315);color:light-dark(#7a5a00,#f0c64a)}
+.rar.r3{background:linear-gradient(90deg,#ffd6f5,#d4f1ff);color:#6b1f63}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:fall 1.9s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){.t.flash,.t.flash.new,.t.r3.h::after{animation:none}.bar i{transition:none}}
 .long .grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
 .empty{color:var(--mut);padding:20px 4px;text-align:center}
 .list{white-space:pre-wrap;font-size:15px;background:var(--soft);border-radius:12px;padding:12px;margin:8px 0;max-height:320px;overflow:auto}
@@ -253,7 +275,20 @@ dialog::backdrop{background:rgba(10,12,20,.55)}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=c=>String(c).toUpperCase().replace(/[\s\-_.]/g,'').replace(/(^|[^0-9])0+(?=[0-9])/g,'$1');
-let SET_IDS=[];
+let SET_IDS=[], TEAMS={};
+/* ---------- team colours, flags, rarity ---------- */
+const RAR={1:'besonders',2:'selten',3:'super selten'};
+const rarityOf=(S,c)=>{const r=(S.rarity||{})[S.sections[c.sec].k];return r===1||r===2||r===3?r:0};
+const teamVars=tm=>`--t1:${tm.c[0]};--t2:${tm.c[1]}`;
+// ISO code -> emoji flag; GB-ENG etc. use the black-flag tag sequence
+const flagOf=f=>f.length===2?String.fromCodePoint(...[...f].map(ch=>0x1F1E6+ch.charCodeAt(0)-65)):String.fromCodePoint(0x1F3F4,...[...f.replace('-','').toLowerCase()].map(ch=>0xE0000+ch.charCodeAt(0)),0xE007F);
+const secBadge=(S,x)=>{const r=(S.rarity||{})[x.k],o=(S.note||{})[x.k];return[1,2,3].includes(r)?`<span class="rar r${r}">${RAR[r]}${o?' · '+esc(String(o)):''}</span>`:''};
+function confetti(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const box=document.createElement('div'),cols=['#6a2bd9','#d7262e','#f2c230','#21b8c9','#ec4fa3','#2fbf71'];box.className='confetti';box.setAttribute('aria-hidden','true');
+ for(let i=0;i<60;i++){const s=document.createElement('i');s.style.cssText=`left:${Math.random()*100}%;background:${cols[i%cols.length]};animation-delay:${(Math.random()*.4).toFixed(2)}s;--dx:${Math.round((Math.random()-.5)*160)}px;--r:${Math.round(Math.random()*720)}deg`;box.append(s)}
+ document.body.append(box);setTimeout(()=>box.remove(),2600);
+}
 const KCOL=['#0f7b6c','#e0641b','#2a62d9','#b0237f','#5c8a12','#7a4bd1'];
 const SETS={};
 let kids=[], st={kid:null,set:'ma2627',view:'coll',f:'all',q:'',mode:1}, lastBatch=null, open=null;
@@ -332,6 +367,8 @@ function useSets(d){
   s.sections.forEach((x,i)=>{x.cards=s.cards.filter(c=>c.sec===i);x.long=x.cards.some(c=>c.name.includes(' / '));x.teams=x.n>40&&x.cards.every(c=>c.team)});
   SETS[s.id]=s;SET_IDS.push(s.id);
  }
+ TEAMS=Object.create(null);
+ Object.entries(d.teams||{}).forEach(([n,t])=>{if(t&&Array.isArray(t.c)&&t.c.length===2&&t.c.every(x=>/^#[0-9a-f]{6}$/i.test(x)))TEAMS[n]={c:t.c,flag:/^[A-Z]{2}(-[A-Z]{3})?$/.test(t.flag||'')?t.flag:''}});
  if(!SETS[st.set])st.set=SET_IDS[0];
  $('#credits').textContent=SET_IDS.map(id=>SETS[id].credit).filter(Boolean).join(' ');
  $('#setsInfo').textContent='Geladen: '+SET_IDS.map(id=>`${SETS[id].title} (${SETS[id].cards.length} Karten)`).join(', ')+'.';
@@ -390,16 +427,17 @@ function renderColl(){
   return!q||c.name.toLowerCase().includes(q)||c.team.toLowerCase().includes(q)||c.k.toLowerCase()===norm(q).toLowerCase()||c.tag.toLowerCase().includes(q)};
  const pk=S.parallels;
  const tile=c=>{const n=cnt(ks,c),pp=(ks.p[c.k]||[]);const last=c.name.includes(' / ')?c.name:c.name.split(' ').slice(-1)[0];
-  return`<button class="t${n?' h':''}" data-c="${esc(c.k)}" aria-label="${esc(c.id+' '+c.name+(n?', '+n+' Stück':', fehlt'))}"><span class="num">${esc(c.id)}</span><span class="nm">${esc(last)}</span>${n>1?`<span class="x">×${n}</span>`:''}${pp.length&&pk?`<span class="dots">${pp.map(v=>`<i style="background:${esc((pk.kinds.find(x=>x[0]===v)||[])[2]||'')}"></i>`).join('')}</span>`:''}</button>`};
+  const tm=TEAMS[c.team],r=rarityOf(S,c);
+  return`<button class="t${n?' h':''}${tm?' tc':''}${r?' r'+r:''}"${tm?` style="${teamVars(tm)}"`:''} data-c="${esc(c.k)}" aria-label="${esc(c.id+' '+c.name+(n?', '+n+' Stück':', fehlt')+(r?', '+RAR[r]:''))}"><span class="num">${esc(c.id)}</span><span class="nm">${esc(last)}</span>${n>1?`<span class="x">×${n}</span>`:''}${tm&&tm.flag?`<span class="fl" aria-hidden="true">${flagOf(tm.flag)}</span>`:''}${pp.length&&pk?`<span class="dots">${pp.map(v=>`<i style="background:${esc((pk.kinds.find(x=>x[0]===v)||[])[2]||'')}"></i>`).join('')}</span>`:''}</button>`};
  let html='';
  S.sections.forEach(x=>{
   const vis=x.cards.filter(show);if(!vis.length)return;
   const on=!ks.off.includes(x.k),h=x.cards.filter(c=>cnt(ks,c)).length;
   let body='';
   if(x.teams){const groups=[];vis.forEach(c=>{let g=groups[groups.length-1];if(!g||g.t!==c.team)groups.push(g={t:c.team,c:[]});g.c.push(c)});
-   body=groups.map(g=>`<div class="team">${esc(g.t)}</div><div class="grid">${g.c.map(tile).join('')}</div>`).join('')}
+   body=groups.map(g=>{const tm=TEAMS[g.t];return`<div class="team">${tm?`<i class="sw" style="${teamVars(tm)}"></i>`:''}${tm&&tm.flag?flagOf(tm.flag)+' ':''}${esc(g.t)}</div><div class="grid">${g.c.map(tile).join('')}</div>`}).join('')}
   else body=`<div class="grid" style="margin-top:8px">${vis.map(tile).join('')}</div>`;
-  html+=`<details class="sec${on?'':' off'}${x.long?' long':''}" open><summary><h2>${esc(x.label)}</h2><span class="cnt${h===x.n?' full':''}">${h===x.n?'✓ ':''}${h} / ${x.n}${on?'':' · zählt nicht'}</span></summary>${body}</details>`;
+  html+=`<details class="sec${on?'':' off'}${x.long?' long':''}" open><summary><h2>${esc(x.label)}</h2>${secBadge(S,x)}<span class="cnt${h===x.n?' full':''}">${h===x.n?'✓ ':''}${h} / ${x.n}${on?'':' · zählt nicht'}</span></summary>${body}</details>`;
  });
  $('#secs').innerHTML=html||`<div class="empty">${st.f==='dup'?'Noch keine doppelten Karten.':st.f==='miss'?'Nichts fehlt. Wahnsinn!':'Keine Karte gefunden.'}</div>`;
 }
@@ -446,15 +484,19 @@ function parseCodes(txt,S){
  return out;
 }
 function applyCodes(list,d){
- const k=kid(),S=SETS[st.set],ok=[],bad=[],batch=[];
+ const k=kid(),S=SETS[st.set],ks=kset(k,st.set),ok=[],bad=[],batch=[],fresh=new Set();
+ const done=()=>S.sections.filter(x=>x.cards.every(c=>cnt(ks,c))).map(x=>x.k),before=done();
  list.forEach(t=>{const c=S.by[norm(t)];if(!c){bad.push(t);return}
-  if(d<0&&!cnt(kset(k,st.set),c)){bad.push(t+' (nicht da)');return}
+  if(d<0&&!cnt(ks,c)){bad.push(t+' (nicht da)');return}
+  if(d>0&&!cnt(ks,c))fresh.add(c.k);
   change(k,st.set,c.k,d);batch.push(c.k);ok.push(c)});
  if(batch.length){lastBatch={set:st.set,kid:k.id,codes:batch,d};persist(k)}
  render();
- batch.forEach(code=>{const el=document.querySelector(`.t[data-c="${CSS.escape(code)}"]`);if(el){el.classList.add('flash')}});
+ batch.forEach(code=>{const el=document.querySelector(`.t[data-c="${CSS.escape(code)}"]`);if(el){el.classList.add('flash');if(fresh.has(code))el.classList.add('new')}});
+ const completed=d>0?S.sections.filter(x=>done().includes(x.k)&&!before.includes(x.k)):[];
+ if(completed.length)confetti();
  const nameOf=c=>c.name.split(' ').slice(-1)[0];
- fb((ok.length?`<span class="y">${d>0?'✓ dazu':'− weg'}: ${ok.length>12?ok.length+' Karten ('+esc(ok[0].id)+' … '+esc(ok[ok.length-1].id)+')':ok.map(c=>esc(c.id+' '+nameOf(c))).join(', ')}</span>`:'')+(bad.length?`<span class="n">✗ unbekannt: ${bad.map(esc).join(', ')}</span>`:'')+(batch.length?`<button class="link" id="undo">Rückgängig</button>`:''));
+ fb((ok.length?`<span class="y">${d>0?'✓ dazu':'− weg'}: ${ok.length>12?ok.length+' Karten ('+esc(ok[0].id)+' … '+esc(ok[ok.length-1].id)+')':ok.map(c=>esc(c.id+' '+nameOf(c))).join(', ')}</span>`:'')+(bad.length?`<span class="n">✗ unbekannt: ${bad.map(esc).join(', ')}</span>`:'')+(completed.length?`<span class="y">🎉 ${completed.map(x=>esc(x.label)).join(', ')} komplett!</span>`:'')+(batch.length?`<button class="link" id="undo">Rückgängig</button>`:''));
 }
 function undo(){
  if(!lastBatch)return;const k=kids.find(x=>x.id===lastBatch.kid);if(!k)return;
@@ -468,7 +510,8 @@ function addKid(name){
 function openCard(code){
  const S=SETS[st.set],c=S.by[code];if(!c)return;open=c.k;
  $('#dName').textContent=c.id+' · '+c.name;
- $('#dMeta').textContent=[c.team,S.sections[c.sec].label,c.tag].filter(Boolean).join(' · ');
+ const tm=TEAMS[c.team],r=rarityOf(S,c);
+ $('#dMeta').textContent=[(tm&&tm.flag?flagOf(tm.flag)+' ':'')+c.team,S.sections[c.sec].label,r?RAR[r]:'',c.tag].filter(Boolean).join(' · ');
  const pk=S.parallels,inPar=pk&&pk.sections.includes(S.sections[c.sec].k);
  $('#dParWrap').classList.toggle('hide',!inPar);
  drawDlg();$('#dlg').showModal();
@@ -476,7 +519,7 @@ function openCard(code){
 function drawDlg(){
  const k=kid(),S=SETS[st.set],ks=kset(k,st.set),n=ks.c[open]||0,pp=ks.p[open]||[];
  $('#dCount').textContent=n;
- if(S.parallels)$('#dPars').innerHTML=S.parallels.kinds.map(v=>`<button data-par="${v[0]}" aria-pressed="${pp.includes(v[0])}"><i style="background:${v[2]}"></i>${esc(v[1])}</button>`).join('');
+ if(S.parallels)$('#dPars').innerHTML=S.parallels.kinds.map(v=>`<button data-par="${esc(v[0])}" aria-pressed="${pp.includes(v[0])}"><i style="background:${esc(v[2])}"></i>${esc(v[1])}</button>`).join('');
 }
 
 /* ---------- photo scan via Claude ---------- */

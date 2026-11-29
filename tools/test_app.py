@@ -139,6 +139,23 @@ async def main():
             await pg3.wait_for_selector("#main:not(.hide)")
             print("restored:", await pg3.inner_text("#kids"), "|", await pg3.inner_text("#bigCount"))
             assert "Lena" in await pg3.inner_text("#kids") and "1 / 559" in await pg3.inner_text("#bigCount")
+            # team colours, rarity, celebration
+            t23 = pg3.locator('.t[data-c="23"]')
+            assert "tc" in await t23.get_attribute("class") and "--t1:#ef0107" in await t23.get_attribute("style")
+            assert "r3" in await pg3.locator('.t[data-c="ENBF"]').get_attribute("class")
+            assert "super selten · 1:2160 Packs" in await pg3.inner_text("details:has(.t[data-c='ENBF']) summary")
+            await pg3.fill("#entry", "BN1 T1"); await pg3.click("#entryBtn")
+            assert "Exklusiv komplett!" in await pg3.inner_text("#fb")
+            assert await pg3.locator(".confetti").count() == 1
+            assert "new" in await pg3.locator('.t[data-c="BN1"]').get_attribute("class")
+            await pg3.fill("#entry", "EN-BF 120"); await pg3.click("#entryBtn"); await pg3.wait_for_timeout(2700)
+            assert await pg3.locator(".confetti").count() == 0
+            await pg3.screenshot(path=str(SHOTS)+"/12_colours_ma.png", full_page=True)
+            await pg3.click('[data-set="ax2027"]')
+            assert await pg3.inner_text('.t[data-c="1"] .fl') == "\U0001F1E7\U0001F1F7"
+            assert await pg3.inner_text('.t[data-c="273"] .fl') == "\U0001F3F4\U000E0067\U000E0062\U000E0065\U000E006E\U000E0067\U000E007F"
+            await pg3.fill("#entry", "1 273 298 PLA3"); await pg3.click("#entryBtn")
+            await pg3.screenshot(path=str(SHOTS)+"/13_colours_ax.png", full_page=True)
             await b.close()
     finally:
         srv.terminate()

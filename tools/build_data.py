@@ -39,6 +39,13 @@ def build(key, meta):
         seen[n] = c[0]
     for i, s in enumerate(sections):
         s["n"] = sum(1 for c in cards if c[3] == i)
+    keys = {x["k"] for x in sections}
+    for k, v in meta.get("rarity", {}).items():
+        if k not in keys or v not in (1, 2, 3):
+            sys.exit(f"{key}: bad rarity {k}={v}")
+    for k in meta.get("note", {}):
+        if k not in keys:
+            sys.exit(f"{key}: note for unknown section {k}")
     if len(cards) != meta["expect"]:
         sys.exit(f"{key}: {len(cards)} cards, expected {meta['expect']}")
     print(key, len(cards), "cards")
@@ -52,5 +59,20 @@ def build(key, meta):
 path = ROOT / "app" / "data" / "checklists.json"
 path.parent.mkdir(parents=True, exist_ok=True)
 data = {"v": 1, "sets": [build(k, m) for k, m in SETS.items()]}
+
+# Team colours and flags (optional): only teams that appear on cards
+TEAMS = json.loads((CHECKLISTS / "teams.json").read_text(encoding="utf-8")) if (CHECKLISTS / "teams.json").exists() else {}
+used = {c[2] for st in data["sets"] for c in st["cards"] if c[2]}
+for name in sorted(used - TEAMS.keys()):
+    print("   no colours for team:", name)
+teams = {}
+for name in sorted(used & TEAMS.keys()):
+    t = TEAMS[name]
+    if len(t.get("c", [])) != 2 or not all(re.fullmatch(r"#[0-9a-f]{6}", x) for x in t["c"]):
+        sys.exit(f"teams.json: bad colours for {name}")
+    if "flag" in t and not re.fullmatch(r"[A-Z]{2}(-[A-Z]{3})?", t["flag"]):
+        sys.exit(f"teams.json: bad flag for {name}")
+    teams[name] = {k: t[k] for k in ("c", "flag") if k in t}
+data["teams"] = teams
 path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 print(path.relative_to(ROOT), path.stat().st_size, "bytes")
