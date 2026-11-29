@@ -1,0 +1,41 @@
+HANDOFF.md
+  s_deb1a0a8eaa276::t_822d57ebcb8f20 70
+README.md
+  s_deb1a0a8eaa276::t_822d57ebcb8f20 27-29
+app/icon.svg
+  s_deb1a0a8eaa276::t_273f9503526cf4 1-6
+app/index.html
+  s_deb1a0a8eaa276::t_686a642d695461 353
+  s_deb1a0a8eaa276::t_3e4dee7c2731e5 561
+  s_deb1a0a8eaa276::t_67a820c8b4f544 143
+  s_deb1a0a8eaa276::t_3ca818b26b79c1 543-546
+  s_deb1a0a8eaa276::t_44d4b19270c0ac 208-210,213
+  s_deb1a0a8eaa276::t_ac099c22c3e09c 134
+  s_deb1a0a8eaa276::t_6f5f4b4b8972c5 417
+  s_deb1a0a8eaa276::t_7f9fcfcda08869 7-11
+  s_deb1a0a8eaa276::t_dd10c7f8c201bc 551
+  s_deb1a0a8eaa276::t_9bfdec1a85ee0a 255-272
+tools/test_app.py
+  s_deb1a0a8eaa276::t_5b52ebf60aff39 141
+  s_deb1a0a8eaa276::t_cf2c1c84c37b79 119-136
+app/manifest.webmanifest
+  s_deb1a0a8eaa276::t_c6ee0a9d6252c9 1-15
+.gitignore
+  s_deb1a0a8eaa276::t_822d57ebcb8f20 7-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2df75fd2d3f4e548eed902207654630fd145620f",
+  "prompts": {},
+  "sessions": {
+    "s_deb1a0a8eaa276": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a1b68d3c-5051-4f00-9abb-f72ad2460169",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Robert Speck <pancetta@users.noreply.github.com>"
+    }
+  }
+}
