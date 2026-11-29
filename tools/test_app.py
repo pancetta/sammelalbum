@@ -116,9 +116,28 @@ async def main():
             await pg3.fill("#welcomeName", "Lena"); await pg3.click("#welcomeForm button")
             await pg3.fill("#entry", "23"); await pg3.click("#entryBtn")
             print("from file:", await pg3.inner_text("#bigCount"), "|", await pg3.inner_text("#credits"))
+            # backup to a file, then restore it on a "new device" from the welcome screen
+            assert "Sicherung machen" in await pg3.inner_text("#status")
+            await pg3.click('.tabs [data-v="opts"]')
+            async with pg3.expect_download() as dl:
+                await pg3.click("#saveFile")
+            bak = SHOTS / "backup.json"; await (await dl.value).save_as(str(bak))
+            assert "heute" in await pg3.inner_text("#bakInfo") and "Sicherung machen" not in await pg3.inner_text("#status")
+            await pg3.screenshot(path=str(SHOTS)+"/10_backup.png", full_page=True)
+            await pg3.evaluate("localStorage.removeItem('sa-kids')"); await pg3.reload()
+            await pg3.wait_for_selector("#welcome:not(.hide)", timeout=15000)
+            await pg3.set_input_files("#backupFile", str(bad))
+            assert "keine Sicherung" not in await pg3.inner_text("#welcome .impMsg")  # bad.json has kids:[] -> valid, empty
+            await pg3.set_input_files("#backupFile", str(SHOTS / "01_welcome.png"))
+            assert "nicht nach einer Sicherung" in await pg3.inner_text("#welcome .impMsg")
+            await pg3.set_input_files("#backupFile", str(bak))
+            await pg3.wait_for_selector("#main:not(.hide)")
+            print("restored:", await pg3.inner_text("#kids"), "|", await pg3.inner_text("#bigCount"))
+            assert "Lena" in await pg3.inner_text("#kids") and "1 / 559" in await pg3.inner_text("#bigCount")
             await b.close()
     finally:
         srv.terminate()
     print("ERRORS:", errors)
+    assert not errors, errors
 
 asyncio.run(main())

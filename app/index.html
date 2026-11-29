@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sammelalbum</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6a2bd9">
+<meta name="apple-mobile-web-app-title" content="Sammelalbum">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -126,6 +131,7 @@ dialog::backdrop{background:rgba(10,12,20,.55)}
   <h2 style="margin:0 0 6px;font-size:28px">Wer sammelt?</h2>
   <p style="margin:0 0 10px;color:var(--mut)">Lege für jedes Kind eine eigene Sammlung an. Jede Sammlung enthält alle Kartenserien.</p>
   <form class="row" id="welcomeForm"><input class="field" id="welcomeName" placeholder="Name, z. B. Lena" autocomplete="off" maxlength="24"><button class="btn">Anlegen</button></form>
+  <p style="margin:10px 0 0;color:var(--mut)">Neues Gerät? <button type="button" class="link pickBackup">Sicherung laden</button> <span class="impMsg"></span></p>
  </div>
 
  <div id="needSets" class="panel hide">
@@ -134,6 +140,7 @@ dialog::backdrop{background:rgba(10,12,20,.55)}
   <div class="row"><button type="button" class="btn pickSets">Datei wählen</button><span class="setsMsg"></span></div>
  </div>
  <input type="file" id="setsFile" accept=".json,application/json" class="hide">
+ <input type="file" id="backupFile" accept=".json,application/json,text/plain" class="hide">
 
  <div id="main" class="hide">
   <div class="sets" id="sets"></div>
@@ -198,10 +205,12 @@ dialog::backdrop{background:rgba(10,12,20,.55)}
    </div>
    <div class="panel">
     <h2 style="margin:0 0 6px;font-size:24px">Sicherung</h2>
-    <p style="margin:0 0 6px;color:var(--mut)">Kopiert alle Sammlungen als Text. Zum Wiederherstellen den Text unten einfügen.</p>
+    <p style="margin:0 0 6px;color:var(--mut)" id="bakInfo"></p>
+    <div class="row"><button class="btn ghost" id="saveFile">Als Datei speichern</button><button class="btn ghost pickBackup">Aus Datei wiederherstellen</button></div>
+    <p style="margin:12px 0 6px;color:var(--mut)">Oder als Text: kopieren, und zum Wiederherstellen unten einfügen.</p>
     <div class="row"><button class="btn ghost" id="exportBtn">Sicherung kopieren</button><span id="expMsg" style="color:var(--ok)"></span></div>
     <textarea id="importTxt" placeholder="Sicherung hier einfügen"></textarea>
-    <div class="row"><button class="btn ghost" id="importBtn">Wiederherstellen</button><span id="impMsg"></span></div>
+    <div class="row"><button class="btn ghost" id="importBtn">Wiederherstellen</button><span id="impMsg" class="impMsg"></span></div>
    </div>
    <div class="panel">
     <h2 style="margin:0 0 6px;font-size:24px">Checklisten</h2>
@@ -243,7 +252,24 @@ const saveUi=()=>{try{localStorage.setItem('sa-ui',JSON.stringify({kid:st.kid,se
 const store={db:null,mode:'wait',timers:{},busy:{},dirty:{}};
 const cacheKids=()=>{try{localStorage.setItem('sa-kids',JSON.stringify(kids))}catch(e){}};
 const docsOf=s=>{const a=Array.isArray(s)?s:(s&&(typeof s.docs==='function'?s.docs():s.docs))||[];return a.map(d=>({id:d.id??d.key,...(typeof d.data==='function'?d.data():(d.data??{}))}))};
-function setStatus(){const m={wait:'<span class="spin"></span> verbinde…',db:'✓ gespeichert, auf allen Geräten',local:'Nur auf diesem Gerät gespeichert'};$('#status').innerHTML=m[store.mode]}
+function setStatus(){const m={wait:'<span class="spin"></span> verbinde…',db:'✓ gespeichert, auf allen Geräten',local:'Nur auf diesem Gerät gespeichert'+(needBak()?' · <button class="link" data-v="opts">Sicherung machen!</button>':'')};$('#status').innerHTML=m[store.mode]}
+/* ---------- backup ---------- */
+const bakDays=()=>{try{const t=+localStorage.getItem('sa-lastbak')||0;return t?Math.floor((Date.now()-t)/864e5):null}catch(e){return null}};
+// remind when there are cards on this device and no backup in two weeks
+const needBak=()=>{const d=bakDays();return(d===null||d>14)&&kids.some(k=>Object.values(k.sets||{}).some(s=>Object.keys(s.c||{}).length))};
+function markBackup(){try{localStorage.setItem('sa-lastbak',String(Date.now()))}catch(e){}bakInfo();setStatus()}
+function bakInfo(){const d=bakDays();$('#bakInfo').textContent=(d===null?'Noch keine Sicherung gemacht.':d<1?'Letzte Sicherung: heute.':`Letzte Sicherung: vor ${d} Tag${d>1?'en':''}.`)+' Mit einer Sicherung kommen die Sammlungen auch auf ein neues Gerät.'}
+function restore(txt){
+ const msg=t=>$$('.impMsg').forEach(e=>e.textContent=t);
+ try{const d=JSON.parse(txt);if(!Array.isArray(d.kids))throw 0;
+  d.kids.forEach(nk=>{if(!nk||!nk.id||!nk.name)return;nk.name=String(nk.name).slice(0,24);const i=kids.findIndex(k=>k.id===nk.id);i<0?kids.push(nk):kids[i]=nk;persist(nk)});
+  st.adding=false;msg('Wiederhergestellt.');render();return true}catch(e){msg('Das sieht nicht nach einer Sicherung aus.');return false}
+}
+function saveFile(){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,kids})],{type:'application/json'}));
+ a.download=`sammelalbum-${new Date().toISOString().slice(0,10)}.json`;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),10000);markBackup();
+}
 async function initStore(){
  try{kids=JSON.parse(localStorage.getItem('sa-kids')||'[]')}catch(e){kids=[]}
  let db=null;
@@ -324,6 +350,7 @@ function progress(k,sid){
 function render(){
  const loading=store.mode==='wait'&&!kids.length;
  if(!kids.find(k=>k.id===st.kid))st.kid=kids[0]?.id||null;
+ setStatus();
  const noSets=!SET_IDS.length;
  $('#needSets').classList.toggle('hide',!noSets);
  $('#welcome').classList.toggle('hide',noSets||loading||(!!kids.length&&!st.adding));
@@ -387,7 +414,7 @@ function renderTrade(){
   return`<p style="margin:10px 0 4px"><b>${esc(k.name)} kann ${esc(o.name)} geben (${give.length}):</b><br>${li(give)}</p><p style="margin:6px 0"><b>${esc(o.name)} kann ${esc(k.name)} geben (${get.length}):</b><br>${li(get)}</p>${give.length||get.length?`<button class="btn ghost" data-swap="${esc(o.id)}">Alle diese Tausche eintragen</button>`:''}`}).join('<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">');
 }
 function renderOpts(){
- const k=kid(),S=SETS[st.set],ks=kset(k,st.set);
+ const k=kid(),S=SETS[st.set],ks=kset(k,st.set);bakInfo();
  $('#secToggles').innerHTML=S.sections.map(x=>`<label class="tg"><input type="checkbox" data-sec="${esc(x.k)}" ${ks.off.includes(x.k)?'':'checked'}><span>${esc(x.label)}</span><small>${x.n}</small></label>`).join('');
  $('#renameInp').value=k.name;$('#delConfirm').classList.add('hide');$('#delKid').classList.remove('hide');
 }
@@ -513,14 +540,15 @@ document.addEventListener('click',e=>{
  else if(t.id==='delKid'){t.classList.add('hide');$('#delConfirm').classList.remove('hide')}
  else if(t.id==='delNo'){$('#delConfirm').classList.add('hide');$('#delKid').classList.remove('hide')}
  else if(t.id==='delYes'){removeKid(st.kid);st.kid=kids[0]?.id||null;st.view='coll';saveUi();render()}
- else if(t.id==='exportBtn'){navigator.clipboard.writeText(JSON.stringify({v:1,kids})).then(()=>$('#expMsg').textContent='Kopiert!',()=>{$('#importTxt').value=JSON.stringify({v:1,kids});$('#expMsg').textContent='Steht unten im Textfeld – dort markieren und kopieren.'})}
- else if(t.id==='importBtn'){try{const d=JSON.parse($('#importTxt').value);if(!Array.isArray(d.kids))throw 0;
-  d.kids.forEach(nk=>{if(!nk||!nk.id||!nk.name)return;nk.name=String(nk.name).slice(0,24);const i=kids.findIndex(k=>k.id===nk.id);i<0?kids.push(nk):kids[i]=nk;persist(nk)});
-  $('#impMsg').textContent='Wiederhergestellt.';$('#importTxt').value='';render()}catch(e){$('#impMsg').textContent='Das sieht nicht nach einer Sicherung aus.'}}
+ else if(t.id==='exportBtn'){navigator.clipboard.writeText(JSON.stringify({v:1,kids})).then(()=>{$('#expMsg').textContent='Kopiert!';markBackup()},()=>{$('#importTxt').value=JSON.stringify({v:1,kids});$('#expMsg').textContent='Steht unten im Textfeld – dort markieren und kopieren.'})}
+ else if(t.id==='importBtn'){if(restore($('#importTxt').value))$('#importTxt').value=''}
+ else if(t.id==='saveFile')saveFile();
+ else if(t.classList.contains('pickBackup'))$('#backupFile').click();
 });
 $('#entryForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#entry').value;if(!v.trim())return;applyCodes(parseCodes(v,SETS[st.set]),st.mode);$('#entry').value=''});
 $('#welcomeForm').addEventListener('submit',e=>{e.preventDefault();st.adding=false;addKid($('#welcomeName').value);$('#welcomeName').value='';$('#welcome').classList.add('hide')});
 $('#setsFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)loadSetsFile(f)});
+$('#backupFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)restore(await f.text())});
 $('#renameForm').addEventListener('submit',e=>{e.preventDefault();const k=kid(),n=$('#renameInp').value.trim().slice(0,24);if(n){k.name=n;persist(k);render()}});
 $('#q').addEventListener('input',e=>{st.q=e.target.value;renderColl()});
 $('#secToggles').addEventListener('change',e=>{const x=e.target.dataset.sec;if(!x)return;const k=kid(),ks=kset(k,st.set);ks.off=ks.off.filter(s=>s!==x);if(!e.target.checked)ks.off.push(x);persist(k)});
@@ -530,6 +558,7 @@ const flushAll=()=>{Object.keys(store.timers).forEach(id=>{if(store.dirty[id]){c
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAll()});
 addEventListener('pagehide',flushAll);
 
+navigator.storage?.persist?.().catch(()=>{}); // ask the browser not to evict collections and checklists
 loadSets().then(()=>{render();initStore();initSample()}).catch(()=>{$('#status').textContent='Checklisten konnten nicht geladen werden.'});
 }
 </script>

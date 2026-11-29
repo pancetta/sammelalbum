@@ -67,7 +67,7 @@ Ask Robert about these; don't pick for him:
 
 ## Moving existing data
 
-If the kids have used the claude.ai version: in that version, go to Einstellungen → Sicherung kopieren, which copies `{"v":1,"kids":[…]}`. In the new version, paste it under Einstellungen → Wiederherstellen. Keep this format, or write a converter, if the schema changes.
+If the kids have used the claude.ai version: in that version, go to Einstellungen → Sicherung kopieren, which copies `{"v":1,"kids":[…]}`. In the new version, paste it under Einstellungen → Wiederherstellen. The GitHub version also saves and loads the same format as a file (Einstellungen → Sicherung, or "Sicherung laden" on the welcome screen), and shows "Sicherung machen!" in the status line when there are cards and no backup for 14 days. Keep this format, or write a converter, if the schema changes.
 
 ## Known gaps and ideas, roughly in priority order
 

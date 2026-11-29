@@ -24,7 +24,9 @@ Checklist format (`checklists/<setId>.txt`, plus set details in `checklists/sets
 python3 -m http.server -d app 8000
 ```
 
-Then open http://localhost:8000. Collections are saved in the browser on that device; Einstellungen → Sicherung copies them as text for moving to another device.
+Then open http://localhost:8000. Collections are saved in the browser on that device. Einstellungen → Sicherung saves them as a file (or copies them as text); on a new device, "Sicherung laden" on the first screen restores them.
+
+On iPhone/iPad, add the site to the home screen: Safari may clear a website's data after 7 days without a visit, home-screen apps are exempt. The home-screen app has its own storage, separate from Safari, so load the checklist file and the backup again there.
 
 ## Test
 

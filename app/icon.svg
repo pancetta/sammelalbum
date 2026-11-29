@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+ <rect width="512" height="512" fill="#6a2bd9"/>
+ <rect x="128" y="96" width="220" height="308" rx="22" fill="#d7262e" transform="rotate(-10 238 250)"/>
+ <rect x="166" y="112" width="220" height="308" rx="22" fill="#fff" transform="rotate(8 276 266)"/>
+ <text x="276" y="318" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="150" fill="#6a2bd9" text-anchor="middle" transform="rotate(8 276 266)">7</text>
+</svg>

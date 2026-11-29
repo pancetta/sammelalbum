@@ -4,3 +4,5 @@ __pycache__/
 # Checklists are private (copyright), see README
 checklists/
 app/data/
+# real card photos for OCR trials, private
+samples/
