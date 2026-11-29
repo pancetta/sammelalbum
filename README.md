@@ -37,6 +37,8 @@ pip install playwright && playwright install chromium
 python3 tools/build_data.py && python3 tools/test_app.py
 ```
 
+To run it in Safari's engine too: `playwright install webkit`, then `BROWSER=webkit python3 tools/test_app.py`.
+
 See `HANDOFF.md` for architecture notes.
 
 ## Licence

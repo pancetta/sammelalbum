@@ -31,9 +31,9 @@
 :root{color-scheme:light dark;
  --bg:light-dark(#eceef2,#121318);--page:light-dark(#fff,#1c1e25);--ink:light-dark(#15171c,#eef0f4);
  --mut:light-dark(#646a76,#9aa1ad);--line:light-dark(#d5d9e0,#343844);--soft:light-dark(#f4f5f8,#23262e);
- --ok:light-dark(#11804a,#4fd08f);--bad:light-dark(#c42b2b,#ff7b7b);--acc:#6a2bd9;--acc2:light-dark(#efe8ff,#2b2142)}
+ --ok:light-dark(#11804a,#4fd08f);--bad:light-dark(#c42b2b,#ff7b7b);--acc:#6a2bd9;--acc2:light-dark(#efe8ff,#2b2142);--link:light-dark(#6a2bd9,#b49bff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-body.ax{--acc:#d7262e;--acc2:light-dark(#ffe9e9,#3a1f22)}
+body.ax{--acc:#d7262e;--acc2:light-dark(#ffe9e9,#3a1f22);--link:light-dark(#b01e27,#ff8a8f)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.num,.big{font-family:"Barlow Condensed",Barlow,sans-serif}
@@ -58,7 +58,7 @@ button{cursor:pointer;border:0;background:none}
 .tabs button[aria-selected=true]{background:var(--acc);color:#fff}
 .panel{background:var(--page);border-radius:18px;padding:16px;border:1px solid var(--line);margin-bottom:12px}
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:end}
-.big{font-size:clamp(44px,9vw,64px);font-weight:800;line-height:.9;color:var(--acc)}
+.big{font-size:clamp(44px,9vw,64px);font-weight:800;line-height:.9;color:var(--link)}
 .big span{color:var(--mut);font-size:.5em;font-weight:700}
 .bar{grid-column:1/-1;height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .4s}
@@ -75,12 +75,12 @@ button{cursor:pointer;border:0;background:none}
 .mode button[aria-pressed=true]{background:var(--ink);color:var(--page)}
 .fb{margin-top:10px;font-size:15px;min-height:22px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
 .fb .y{color:var(--ok)}.fb .n{color:var(--bad)}
-.link{color:var(--acc);font-weight:600;text-decoration:underline;min-height:32px}
+.link{color:var(--link);font-weight:600;text-decoration:underline;min-height:32px}
 .filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
 .filters button{min-height:40px;padding:0 14px;border-radius:20px;background:var(--page);border:1px solid var(--line);font-weight:600;font-size:15px}
 .filters button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
 .filters input{flex:1 1 160px;min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--page);padding:0 14px;font-size:16px}
-.sec{background:var(--page);border-radius:18px;border:1px solid var(--line);margin-bottom:12px;padding:12px 14px 14px}
+.sec{background:var(--page);border-radius:18px;border:1px solid var(--line);margin-bottom:12px;padding:12px 14px 14px;content-visibility:auto;contain-intrinsic-size:auto 420px}
 .sec>summary{list-style:none;display:flex;flex-wrap:wrap;row-gap:4px;align-items:baseline;gap:10px;cursor:pointer;min-height:36px}
 .sec>summary::-webkit-details-marker{display:none}
 .sec h2{font-size:22px;margin:0;line-height:1.1}
@@ -156,9 +156,14 @@ dialog::backdrop{background:rgba(10,12,20,.55)}
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
  <div class="top"><h1 id="title">Sammelalbum</h1><span class="status" id="status"><span class="spin"></span> lädt…</span></div>
  <div class="kids" id="kids" role="group" aria-label="Sammler"></div>
+ <div id="a2hs" class="panel hide" role="note">
+  <p style="margin:0 0 8px"><b>Wichtig auf iPhone und iPad:</b> Füge das Sammelalbum zum Home-Bildschirm hinzu (Teilen-Symbol, das Quadrat mit dem Pfeil, dann „Zum Home-Bildschirm“) und öffne es von dort. Sonst kann Safari die Sammlung löschen, wenn das Album 7 Tage lang nicht geöffnet wurde.</p>
+  <p style="margin:0 0 8px" id="a2hsBak">Die App auf dem Home-Bildschirm hat einen eigenen Speicher: vorher hier <button type="button" class="link" id="a2hsSave">Sicherung speichern</button> und sie dort mit „Sicherung laden“ holen.</p>
+  <div class="row"><button type="button" class="btn ghost" id="a2hsLater">Später</button></div>
+ </div>
 
  <div id="welcome" class="panel hide">
   <h2 style="margin:0 0 6px;font-size:28px">Wer sammelt?</h2>
@@ -240,6 +245,7 @@ dialog::backdrop{background:rgba(10,12,20,.55)}
    <div class="panel">
     <h2 style="margin:0 0 6px;font-size:24px">Sicherung</h2>
     <p style="margin:0 0 6px;color:var(--mut)" id="bakInfo"></p>
+    <p style="margin:0 0 6px;color:var(--mut)" id="storeInfo"></p>
     <div class="row"><button class="btn ghost" id="saveFile">Als Datei speichern</button><button class="btn ghost pickBackup">Aus Datei wiederherstellen</button></div>
     <p style="margin:12px 0 6px;color:var(--mut)">Oder als Text: kopieren, und zum Wiederherstellen unten einfügen.</p>
     <div class="row"><button class="btn ghost" id="exportBtn">Sicherung kopieren</button><span id="expMsg" style="color:var(--ok)"></span></div>
@@ -255,7 +261,7 @@ dialog::backdrop{background:rgba(10,12,20,.55)}
  </div>
 
  <p class="note" id="note"><span id="credits"></span> Inoffizielles Fanprojekt, nicht von Topps, Panini, UEFA oder FIFA. Marken gehören ihren Inhabern.</p>
-</div>
+</main>
 
 <dialog id="dlg"><div class="dlg">
  <h3 id="dName"></h3><div class="meta" id="dMeta"></div>
@@ -276,6 +282,11 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=c=>String(c).toUpperCase().replace(/[\s\-_.]/g,'').replace(/(^|[^0-9])0+(?=[0-9])/g,'$1');
 let SET_IDS=[], TEAMS={};
+// iPadOS reports as Mac; home-screen apps are exempt from Safari's 7-day deletion of website data
+const isIOS=/iPhone|iPad/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
+const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+function a2hs(){let later=0;try{later=+localStorage.getItem('sa-a2hs')||0}catch(e){}
+ $('#a2hs').classList.toggle('hide',!(isIOS&&!standalone&&Date.now()-later>3*864e5));$('#a2hsBak').classList.toggle('hide',!kids.length)}
 /* ---------- team colours, flags, rarity ---------- */
 const RAR={1:'besonders',2:'selten',3:'super selten'};
 const rarityOf=(S,c)=>{const r=(S.rarity||{})[S.sections[c.sec].k];return r===1||r===2||r===3?r:0};
@@ -297,15 +308,17 @@ const saveUi=()=>{try{localStorage.setItem('sa-ui',JSON.stringify({kid:st.kid,se
 
 /* ---------- storage: shared db when available, else this device ---------- */
 const store={db:null,mode:'wait',timers:{},busy:{},dirty:{}};
-const cacheKids=()=>{try{localStorage.setItem('sa-kids',JSON.stringify(kids))}catch(e){}};
+const cacheKids=()=>{try{localStorage.setItem('sa-kids',JSON.stringify(kids));store.saveFail=false}catch(e){store.saveFail=true}setStatus()};
 const docsOf=s=>{const a=Array.isArray(s)?s:(s&&(typeof s.docs==='function'?s.docs():s.docs))||[];return a.map(d=>({id:d.id??d.key,...(typeof d.data==='function'?d.data():(d.data??{}))}))};
-function setStatus(){const m={wait:'<span class="spin"></span> verbinde…',db:'✓ gespeichert, auf allen Geräten',local:'Nur auf diesem Gerät gespeichert'+(needBak()?' · <button class="link" data-v="opts">Sicherung machen!</button>':'')};$('#status').innerHTML=m[store.mode]}
+function setStatus(){if(store.saveFail){$('#status').innerHTML='<span style="color:var(--bad);font-weight:600">⚠ Speichern auf diesem Gerät klappt nicht</span> · <button class="link" data-v="opts">Sicherung machen!</button>';return}const m={wait:'<span class="spin"></span> verbinde…',db:'✓ gespeichert, auf allen Geräten',local:'Nur auf diesem Gerät gespeichert'+(needBak()?' · <button class="link" data-v="opts">Sicherung machen!</button>':'')};$('#status').innerHTML=m[store.mode]}
 /* ---------- backup ---------- */
 const bakDays=()=>{try{const t=+localStorage.getItem('sa-lastbak')||0;return t?Math.floor((Date.now()-t)/864e5):null}catch(e){return null}};
 // remind when there are cards on this device and no backup in two weeks
 const needBak=()=>{const d=bakDays();return(d===null||d>14)&&kids.some(k=>Object.values(k.sets||{}).some(s=>Object.keys(s.c||{}).length))};
 function markBackup(){try{localStorage.setItem('sa-lastbak',String(Date.now()))}catch(e){}bakInfo();setStatus()}
-function bakInfo(){const d=bakDays();$('#bakInfo').textContent=(d===null?'Noch keine Sicherung gemacht.':d<1?'Letzte Sicherung: heute.':`Letzte Sicherung: vor ${d} Tag${d>1?'en':''}.`)+' Mit einer Sicherung kommen die Sammlungen auch auf ein neues Gerät.'}
+function storeInfo(){const el=$('#storeInfo'),base=standalone?'Läuft als App vom Home-Bildschirm, Safari löscht hier nichts.':isIOS?'Tipp: Zum Home-Bildschirm hinzufügen, sonst kann Safari die Daten nach 7 Tagen ohne Besuch löschen.':'';
+ el.textContent=base;navigator.storage?.persisted?.().then(p=>{if(p)el.textContent=(base?base+' ':'')+'Der Browser hat dauerhaften Speicher zugesagt.'}).catch(()=>{})}
+function bakInfo(){storeInfo();const d=bakDays();$('#bakInfo').textContent=(d===null?'Noch keine Sicherung gemacht.':d<1?'Letzte Sicherung: heute.':`Letzte Sicherung: vor ${d} Tag${d>1?'en':''}.`)+' Mit einer Sicherung kommen die Sammlungen auch auf ein neues Gerät.'}
 function restore(txt){
  const msg=t=>$$('.impMsg').forEach(e=>e.textContent=t);
  try{const d=JSON.parse(txt);if(!Array.isArray(d.kids))throw 0;
@@ -399,7 +412,7 @@ function progress(k,sid){
 function render(){
  const loading=store.mode==='wait'&&!kids.length;
  if(!kids.find(k=>k.id===st.kid))st.kid=kids[0]?.id||null;
- setStatus();
+ setStatus();a2hs();
  const noSets=!SET_IDS.length;
  $('#needSets').classList.toggle('hide',!noSets);
  $('#welcome').classList.toggle('hide',noSets||loading||(!!kids.length&&!st.adding));
@@ -597,11 +610,13 @@ document.addEventListener('click',e=>{
  else if(t.id==='delYes'){removeKid(st.kid);st.kid=kids[0]?.id||null;st.view='coll';saveUi();render()}
  else if(t.id==='exportBtn'){navigator.clipboard.writeText(JSON.stringify({v:1,kids})).then(()=>{$('#expMsg').textContent='Kopiert!';markBackup()},()=>{$('#importTxt').value=JSON.stringify({v:1,kids});$('#expMsg').textContent='Steht unten im Textfeld – dort markieren und kopieren.'})}
  else if(t.id==='importBtn'){if(restore($('#importTxt').value))$('#importTxt').value=''}
- else if(t.id==='saveFile')saveFile();
+ else if(t.id==='saveFile'||t.id==='a2hsSave')saveFile();
+ else if(t.id==='a2hsLater'){try{localStorage.setItem('sa-a2hs',String(Date.now()))}catch(e){}a2hs()}
  else if(t.classList.contains('pickBackup'))$('#backupFile').click();
 });
 $('#entryForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#entry').value;if(!v.trim())return;applyCodes(parseCodes(v,SETS[st.set]),st.mode);$('#entry').value=''});
-$('#welcomeForm').addEventListener('submit',e=>{e.preventDefault();st.adding=false;addKid($('#welcomeName').value);$('#welcomeName').value='';$('#welcome').classList.add('hide')});
+$('#welcomeForm').addEventListener('submit',e=>{e.preventDefault();if(!$('#welcomeName').value.trim()){$('#welcomeName').focus();return}
+ st.adding=false;addKid($('#welcomeName').value);$('#welcomeName').value='';$('#welcome').classList.add('hide')});
 $('#setsFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)loadSetsFile(f)});
 $('#backupFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)restore(await f.text())});
 $('#renameForm').addEventListener('submit',e=>{e.preventDefault();const k=kid(),n=$('#renameInp').value.trim().slice(0,24);if(n){k.name=n;persist(k);render()}});
@@ -614,7 +629,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('pagehide',flushAll);
 
 // iOS/iPadOS have on-device "Text scannen" in every text field (better than any OCR we could ship); iPadOS reports as Mac
-if(/iPhone|iPad/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent)))$('#scanHint').classList.remove('hide');
+if(isIOS)$('#scanHint').classList.remove('hide');
 navigator.storage?.persist?.().catch(()=>{}); // ask the browser not to evict collections and checklists
 loadSets().then(()=>{render();initStore();initSample()}).catch(()=>{$('#status').textContent='Checklisten konnten nicht geladen werden.'});
 }
