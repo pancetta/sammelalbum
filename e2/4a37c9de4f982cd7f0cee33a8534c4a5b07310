@@ -1,0 +1,28 @@
+app/index.html
+  s_deb1a0a8eaa276::t_15dbc3cdaef2fe 13-25
+tools/test_app.py
+  s_deb1a0a8eaa276::t_9c2adcb11ccdfb 36-37,42,91
+  s_deb1a0a8eaa276::t_ecfd63a08a815f 43
+app/fonts/OFL.txt
+  s_deb1a0a8eaa276::t_56335c3387d379 1-93
+HANDOFF.md
+  s_deb1a0a8eaa276::t_2aa88f8706c8fb 78
+README.md
+  s_deb1a0a8eaa276::t_15dbc3cdaef2fe 45-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e24a37c9de4f982cd7f0cee33a8534c4a5b07310",
+  "prompts": {},
+  "sessions": {
+    "s_deb1a0a8eaa276": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a1b68d3c-5051-4f00-9abb-f72ad2460169",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Robert Speck <pancetta@users.noreply.github.com>"
+    }
+  }
+}
