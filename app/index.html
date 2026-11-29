@@ -167,6 +167,7 @@ dialog::backdrop{background:rgba(10,12,20,.55)}
      <button type="button" class="btn ghost hide" id="scanBtn">📷 Foto</button>
      <input type="file" id="scanFile" accept="image/*" capture="environment" class="hide">
     </form>
+    <p class="note hide" id="scanHint" style="margin:6px 0 0">Tipp: Ins leere Feld tippen und „Text scannen“ wählen. Dann die Kamera auf die Kartennummer halten und die Nummer antippen.</p>
     <div class="fb" id="fb" aria-live="polite"></div>
    </div>
    <div class="filters" role="group" aria-label="Filter">
@@ -558,6 +559,8 @@ const flushAll=()=>{Object.keys(store.timers).forEach(id=>{if(store.dirty[id]){c
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAll()});
 addEventListener('pagehide',flushAll);
 
+// iOS/iPadOS have on-device "Text scannen" in every text field (better than any OCR we could ship); iPadOS reports as Mac
+if(/iPhone|iPad/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent)))$('#scanHint').classList.remove('hide');
 navigator.storage?.persist?.().catch(()=>{}); // ask the browser not to evict collections and checklists
 loadSets().then(()=>{render();initStore();initSample()}).catch(()=>{$('#status').textContent='Checklisten konnten nicht geladen werden.'});
 }

@@ -19,7 +19,7 @@ The users are children on an iPhone and an iPad. Speed of entry beats features: 
 - **Tested:** in headless Chrome with a fake claude.ai runtime (`tools/test_app.py`). **Not yet tested:** on a real iPhone or iPad, and photo scanning with real card photos.
 - **Since moved to Claude Code (2026-11-29):** public repo `pancetta/sammelalbum` (GPL-3.0), GitHub Pages serves `app/` via `.github/workflows/pages.yml`.
 - **Checklists are private.** The source sites don't permit republishing (Checklist Insider and Faltan forbid copying; Swapio and Diamond Cards give no permission), so `checklists/` and `app/data/` are gitignored, kept in a private repo, and the Pages workflow deletes `app/data` before deploying. The app loads `data/checklists.json` if present, otherwise asks each device for the file once and keeps it in `localStorage` (`sa-sets`).
-- **Decided:** no sync between devices (local storage plus backup/restore for moving to a new device); photo scanning off claude.ai via on-device OCR (Tesseract.js), not built yet.
+- **Decided:** no sync between devices (local storage plus backup/restore for moving to a new device); photo scanning off claude.ai: Tesseract.js was tried on real card photos and rejected (missed the number on a foil card, many false numbers, slow). Instead the app shows a hint on iPhone/iPad to use iOS's built-in "Text scannen" in the entry field. The claude.ai scan (`use('sample')`) stays for when the app runs there.
 
 ## Repository layout
 
