@@ -1,4 +1,4 @@
-import asyncio, os, subprocess, sys, time
+import asyncio, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 from playwright.async_api import async_playwright
 
@@ -198,6 +198,19 @@ async def main():
             await q.click('.tp[data-team="Arsenal"]')
             assert await q.input_value("#q") == "Arsenal" and await q.is_visible("#v-coll")
             await q.fill("#q", ""); await q.dispatch_event("#q", "input")
+            # names as on the cards
+            assert await q.text_content('.t[data-c="56"] .nm') == "Amad" and await q.text_content('.t[data-c="83"] .nm') == "van Dijk"
+            # tapping a card far down must not move the page (it used to jump)
+            for code in ("300", "420"):
+                el = q.locator(f'.t[data-c="{code}"]'); await el.scroll_into_view_if_needed(); await q.wait_for_timeout(200)
+                y0 = (await el.bounding_box())["y"]; await el.click(); await q.wait_for_timeout(300)
+                if await q.is_visible("#dlg"):
+                    await q.click("#dPlus"); await q.click("#dClose"); await q.wait_for_timeout(200)
+                y1 = (await q.locator(f'.t[data-c="{code}"]').bounding_box())["y"]
+                assert abs(y1 - y0) < 60, f"card {code} moved {y0:.0f} -> {y1:.0f}"
+            await q.locator('.t[data-c="300"]').click(); await q.wait_for_timeout(200)  # owned now -> dialog -> add again
+            await q.click("#dMinus"); await q.click("#dClose")
+            await q.evaluate("scrollTo(0, 0)")
             # pack opening
             await q.click("#packBtn"); await q.fill("#packEntry", "26 26 999"); await q.press("#packEntry", "Enter")
             assert "NEU!" in await q.inner_text("#packCard") and "26" in await q.inner_text("#packCard")
@@ -249,6 +262,26 @@ async def main():
                 await ctx8.set_offline(True); await o.reload(); await o.wait_for_selector("#main:not(.hide)", timeout=15000)
                 assert "Lena" in await o.inner_text("#kids")
                 await ctx8.set_offline(False)
+                # update notice: a copy of the app on a second server gets a new page, the app offers to load it
+                tmp = Path(tempfile.mkdtemp()); shutil.copytree(APP, tmp / "app")
+                srv2 = subprocess.Popen([sys.executable, "-m", "http.server", "8766", "-d", str(tmp / "app")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                time.sleep(1)
+                try:
+                    ctx9 = await b.new_context(service_workers="allow", viewport={"width": 390, "height": 844})
+                    u = await ctx9.new_page(); u.on("pageerror", lambda e: errors.append(str(e)))
+                    await u.goto("http://localhost:8766/index.html"); await u.wait_for_selector("#welcome:not(.hide)", timeout=15000)
+                    await u.fill("#welcomeName", "Lena"); await u.click("#welcomeForm button")
+                    await u.wait_for_function("!!navigator.serviceWorker.controller", timeout=10000)
+                    await u.click(".tabs [data-v=opts]"); await u.click("#updCheck")
+                    await u.wait_for_function("document.querySelector('#updMsg').textContent.includes('neueste')", timeout=5000)
+                    assert await u.is_hidden("#upd")
+                    page = tmp / "app" / "index.html"; page.write_text(page.read_text().replace("</body>", "<!-- v2 --></body>"))
+                    await u.click("#updCheck"); await u.wait_for_selector("#upd:not(.hide)", timeout=5000)
+                    await u.click("#updGo"); await u.wait_for_selector("#main:not(.hide)", timeout=15000)
+                    assert "<!-- v2 -->" in await u.content() and "Lena" in await u.inner_text("#kids")
+                    await u.wait_for_timeout(1500); assert await u.is_hidden("#upd")  # no repeat notice after the reload
+                finally:
+                    srv2.terminate(); shutil.rmtree(tmp)
             await b.close()
     finally:
         srv.terminate()

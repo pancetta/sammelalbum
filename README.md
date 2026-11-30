@@ -13,7 +13,7 @@ The card checklists are compiled from third-party sites that don't allow republi
 - **On a device:** the app asks for a checklist file (`checklists.json`) once, and keeps it in the browser. Einstellungen → Checklisten loads a newer file.
 - **Locally:** clone the private checklists into `checklists/` (ignored by git) and run `python3 tools/build_data.py`. That writes `app/data/checklists.json` (also ignored), which the app loads automatically, and which is the file to give to each device.
 
-Checklist format (`checklists/<setId>.txt`, plus set details in `checklists/sets.json`, including optional `rarity` tiers 1–3 and a `note` (pack odds, where to get) per section, and optional team colours and flags in `checklists/teams.json`):
+Checklist format (`checklists/<setId>.txt`, plus set details in `checklists/sets.json`, including optional `rarity` tiers 1–3 and a `note` (pack odds, where to get) per section, an optional `cardname` per card code where the tile should show a different name than the surname, for example `{"56": "Amad"}`, and optional team colours and flags in `checklists/teams.json`):
 
 ```
 # <sectionKey>|<Section label>

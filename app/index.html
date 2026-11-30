@@ -80,7 +80,7 @@ button{cursor:pointer;border:0;background:none}
 .filters button{min-height:40px;padding:0 14px;border-radius:20px;background:var(--page);border:1px solid var(--line);font-weight:600;font-size:15px}
 .filters button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
 .filters input{flex:1 1 160px;min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--page);padding:0 14px;font-size:16px}
-.sec{background:var(--page);border-radius:18px;border:1px solid var(--line);margin-bottom:12px;padding:12px 14px 14px;content-visibility:auto;contain-intrinsic-size:auto 420px}
+.sec{background:var(--page);border-radius:18px;border:1px solid var(--line);margin-bottom:12px;padding:12px 14px 14px}
 .sec>summary{list-style:none;display:flex;flex-wrap:wrap;row-gap:4px;align-items:baseline;gap:10px;cursor:pointer;min-height:36px}
 .sec>summary::-webkit-details-marker{display:none}
 .sec h2{font-size:22px;margin:0;line-height:1.1}
@@ -122,6 +122,7 @@ button{cursor:pointer;border:0;background:none}
 .confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:fall 1.9s ease-in forwards}
 @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r))}}
 .tabs .gear{flex:0 0 52px;font-size:20px}
+.upd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--acc2);border-color:var(--acc)}.upd.hide{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* pack opening: card back flips to the front */
 .pcard{display:block;position:relative;width:min(240px,66vw);aspect-ratio:5/7;margin:4px auto 0;perspective:900px;border-radius:16px;padding:0;background:none}
@@ -205,6 +206,7 @@ dialog::backdrop{background:rgba(10,12,20,.55)}
 <main class="wrap">
  <div class="top"><h1 id="title">Sammelalbum</h1><span class="status" id="status"><span class="spin"></span> lädt…</span></div>
  <div class="kids" id="kids" role="group" aria-label="Sammler"></div>
+ <div id="upd" class="panel hide upd" role="status"><span>✨ <b>Neue Version da.</b></span><button type="button" class="btn" id="updGo">Jetzt laden</button></div>
  <div id="a2hs" class="panel hide" role="note">
   <p style="margin:0 0 8px"><b>Wichtig auf iPhone und iPad:</b> Füge das Sammelalbum zum Home-Bildschirm hinzu (Teilen-Symbol, das Quadrat mit dem Pfeil, dann „Zum Home-Bildschirm“) und öffne es von dort. Sonst kann Safari die Sammlung löschen, wenn das Album 7 Tage lang nicht geöffnet wurde.</p>
   <p style="margin:0 0 8px" id="a2hsBak">Die App auf dem Home-Bildschirm hat einen eigenen Speicher: vorher hier <button type="button" class="link" id="a2hsSave">Sicherung speichern</button> und sie dort mit „Sicherung laden“ holen.</p>
@@ -322,6 +324,11 @@ dialog::backdrop{background:rgba(10,12,20,.55)}
     <div class="row"><button class="btn ghost" id="importBtn">Wiederherstellen</button><span id="impMsg" class="impMsg"></span></div>
    </div>
    <div class="panel">
+    <h2 style="margin:0 0 6px;font-size:24px">App</h2>
+    <p style="margin:0 0 6px;color:var(--mut)">Neue Versionen lädt das Sammelalbum von selbst und fragt dann kurz nach.</p>
+    <div class="row"><button type="button" class="btn ghost" id="updCheck">Nach Update suchen</button><span id="updMsg"></span></div>
+   </div>
+   <div class="panel">
     <h2 style="margin:0 0 6px;font-size:24px">Checklisten</h2>
     <p style="margin:0 0 6px;color:var(--mut)" id="setsInfo"></p>
     <div class="row"><button type="button" class="btn ghost pickSets">Neue Checklisten-Datei laden</button><span class="setsMsg"></span></div>
@@ -400,6 +407,15 @@ function a2hs(){let later=0;try{later=+localStorage.getItem('sa-a2hs')||0}catch(
  $('#a2hs').classList.toggle('hide',!(isIOS&&!standalone&&Date.now()-later>3*864e5));$('#a2hsBak').classList.toggle('hide',!kids.length)}
 /* ---------- team colours, flags, rarity ---------- */
 const RAR={1:'besonders',2:'selten',3:'super selten'};
+const PART=new Set(['van','de','der','den','da','das','do','dos','di','du','von','ter','ten','le','la','el','al','mac','ben','bin','dal','del','della']);
+// the name as on the card: a set's "cardname" override (Amad), else the surname with its particles (van Dijk, De Bruyne) or "Vini Jr."
+function shortName(S,c){
+ const o=S.cardname;if(o&&typeof o==='object'&&Object.hasOwn(o,c.id)&&typeof o[c.id]==='string')return o[c.id];
+ const w=c.name.split(' ');if(c.name.includes(' / ')||w.length<2)return c.name;
+ let i=w.length-1;if(/^(jr\.?|júnior|junior)$/i.test(w[i]))i--;
+ while(i>1&&PART.has(w[i-1].toLowerCase()))i--;
+ return w.slice(i).join(' ');
+}
 const rarityOf=(S,c)=>{const r=(S.rarity||{})[S.sections[c.sec].k];return r===1||r===2||r===3?r:0};
 const teamVars=tm=>`--t1:${tm.c[0]};--t2:${tm.c[1]}`;
 // ISO code -> emoji flag; GB-ENG etc. use the black-flag tag sequence
@@ -656,7 +672,7 @@ function renderColl(){
  const show=c=>{const n=cnt(ks,c);if(st.f==='miss'&&n)return false;if(st.f==='have'&&!n)return false;if(st.f==='dup'&&n<2)return false;
   return!q||c.name.toLowerCase().includes(q)||c.team.toLowerCase().includes(q)||c.k.toLowerCase()===norm(q).toLowerCase()||c.tag.toLowerCase().includes(q)};
  const pk=S.parallels;
- const tile=c=>{const n=cnt(ks,c),pp=(ks.p[c.k]||[]);const last=c.name.includes(' / ')?c.name:c.name.split(' ').slice(-1)[0];
+ const tile=c=>{const n=cnt(ks,c),pp=(ks.p[c.k]||[]);const last=shortName(S,c);
   const tm=TEAMS[c.team],r=rarityOf(S,c);
   return`<button class="t${n?' h':''}${tm?' tc':''}${r?' r'+r:''}"${tm?` style="${teamVars(tm)}"`:''} data-c="${esc(c.k)}" aria-label="${esc(c.id+' '+c.name+(n?', '+n+' Stück':', fehlt')+(r?', '+RAR[r]:''))}"><span class="num">${esc(c.id)}</span><span class="nm">${esc(last)}</span>${n>1?`<span class="x">×${n}</span>`:''}${tm&&tm.flag?`<span class="fl" aria-hidden="true">${flagOf(tm.flag)}</span>`:''}${pp.length&&pk?`<span class="dots">${pp.map(v=>`<i style="background:${esc((pk.kinds.find(x=>x[0]===v)||[])[2]||'')}"></i>`).join('')}</span>`:''}</button>`};
  $('#filterRow').classList.toggle('hide',st.lay==='album');$$('#layRow button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lay===st.lay));
@@ -732,7 +748,7 @@ function applyCodes(list,d){
  batch.forEach(code=>{const el=document.querySelector(`.t[data-c="${CSS.escape(code)}"]`);if(el){el.classList.add('flash');if(fresh.has(code))el.classList.add('new')}});
  const completed=d>0?S.sections.filter(x=>done().includes(x.k)&&!before.includes(x.k)):[];
  if(completed.length)confetti();
- const nameOf=c=>c.name.split(' ').slice(-1)[0];
+ const nameOf=c=>shortName(S,c);
  fb((ok.length?`<span class="y">${d>0?'✓ dazu':'− weg'}: ${ok.length>12?ok.length+' Karten ('+esc(ok[0].id)+' … '+esc(ok[ok.length-1].id)+')':ok.map(c=>esc(c.id+' '+nameOf(c))).join(', ')}</span>`:'')+(bad.length?`<span class="n">✗ unbekannt: ${bad.map(esc).join(', ')}</span>`:'')+(completed.length?`<span class="y">🎉 ${completed.map(x=>esc(x.label)).join(', ')} komplett!</span>`:'')+(batch.length?`<button class="link" id="undo">Rückgängig</button>`:''));
 }
 function undo(){
@@ -812,6 +828,8 @@ document.addEventListener('click',e=>{
  else if(t.dataset.pg){const al=$('#album');if(al)al.scrollBy({left:al.clientWidth*+t.dataset.pg,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
  else if(t.dataset.team){st.view='coll';st.lay='grid';st.f='all';st.q=t.dataset.team;$('#q').value=st.q;render();scrollTo(0,0)}
  else if(t.id==='packBtn')openPack();
+ else if(t.id==='updGo'){flushAll();location.reload()}
+ else if(t.id==='updCheck')checkUpdate(true);
  else if(t.id==='packGo')packGo();
  else if(t.id==='packCard')packNext();
  else if(t.id==='packCancel'||t.id==='packDone')$('#packDlg').close();
@@ -871,7 +889,23 @@ addEventListener('pagehide',flushAll);
 // iOS/iPadOS have on-device "Text scannen" in every text field (better than any OCR we could ship); iPadOS reports as Mac
 if(isIOS)$('#scanHint').classList.remove('hide');
 navigator.storage?.persist?.().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{}); // offline launch // ask the browser not to evict collections and checklists
+/* ---------- offline start and updates ---------- */
+// The service worker serves the stored page and compares it with the server's; if it changed, it sends 'update'.
+const sw='serviceWorker' in navigator?navigator.serviceWorker:null,hadSW=!!(sw&&sw.controller);
+function showUpdate(){$('#upd').classList.remove('hide');$('#updMsg').textContent=''}
+async function checkUpdate(manual){
+ if(manual)$('#updMsg').textContent='Suche …';
+ if(!sw||!sw.controller){if(manual)location.reload();return}
+ try{await fetch(location.href,{cache:'no-store'});(await sw.getRegistration())?.update()}catch(e){if(manual){$('#updMsg').textContent='Gerade keine Verbindung.';return}}
+ if(manual)setTimeout(()=>{if($('#upd').classList.contains('hide'))$('#updMsg').textContent='✓ Du hast die neueste Version.'},1500);
+}
+if(sw){
+ sw.register('sw.js').catch(()=>{});
+ sw.addEventListener('message',e=>{if(e.data&&e.data.type==='update')showUpdate()});
+ sw.addEventListener('controllerchange',()=>{if(hadSW)showUpdate()}); // a new service worker took over
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate(false)});
+ addEventListener('load',()=>checkUpdate(false));
+} // ask the browser not to evict collections and checklists
 loadSets().then(()=>{render();initStore();initSample()}).catch(()=>{$('#status').textContent='Checklisten konnten nicht geladen werden.'});
 }
 </script>

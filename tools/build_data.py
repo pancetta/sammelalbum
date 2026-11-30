@@ -43,6 +43,10 @@ def build(key, meta):
     for k, v in meta.get("rarity", {}).items():
         if k not in keys or v not in (1, 2, 3):
             sys.exit(f"{key}: bad rarity {k}={v}")
+    codes = {c[0] for c in cards}
+    for k, v in meta.get("cardname", {}).items():  # name as printed on the card, where the surname rule is wrong
+        if k not in codes or not isinstance(v, str) or not v.strip():
+            sys.exit(f"{key}: bad cardname {k}={v!r}")
     for k in meta.get("note", {}):
         if k not in keys:
             sys.exit(f"{key}: note for unknown section {k}")
